@@ -11,13 +11,17 @@ pub const USAGE: &str = "Folosire:
                [--vpn INTERFAȚĂ [--kill-switch] | --proxy socks5://...]
   noctura-server add-user NUME
   noctura-server remove-user NUME
-  noctura-server users";
+  noctura-server users
+  noctura-server addon-link NUME     (linkul de Stremio; înlocuiește linkul vechi)
+  noctura-server addon-revoke NUME";
 
 pub enum Command {
     Serve,
     AddUser(String),
     RemoveUser(String),
     Users,
+    AddonLink(String),
+    AddonRevoke(String),
 }
 
 pub struct Options {
@@ -46,6 +50,8 @@ pub fn read_args(args: Vec<String>) -> Result<Options, String> {
             "add-user" => options.command = Command::AddUser(value(rest.next(), &arg)?),
             "remove-user" => options.command = Command::RemoveUser(value(rest.next(), &arg)?),
             "users" => options.command = Command::Users,
+            "addon-link" => options.command = Command::AddonLink(value(rest.next(), &arg)?),
+            "addon-revoke" => options.command = Command::AddonRevoke(value(rest.next(), &arg)?),
             _ => return Err(format!("nu știu ce înseamnă „{arg}”")),
         }
     }

@@ -20,6 +20,48 @@ Options: `--data DIR`, `--cache DIR`, and `--vpn INTERFACE [--kill-switch]` or
 `--proxy socks5://…` to keep the torrent traffic private. Other commands:
 `remove-user NAME`, `users`.
 
+## Your own movies and series, in Stremio
+
+The server can also serve its own files, from a folder or an S3-compatible bucket
+(AWS, Cloudflare R2, Backblaze B2, MinIO), as a Stremio add-on. Titles, years and
+episodes (`S01E04`) come from the file names; posters and IMDb ids from Cinemeta.
+
+Put this in `server/noctura-server.toml` inside the data folder (on macOS,
+`~/Library/Application Support/Noctura`) and `chmod 600` it:
+
+```toml
+folder = "/srv/movies"            # a folder, a bucket, or both
+
+[s3]
+endpoint = "https://<account>.r2.cloudflarestorage.com"
+region = "auto"
+bucket = "movies"
+access_key = "…"                  # stays on the server; Stremio gets expiring links
+secret_key = "…"
+
+[addon]
+public_url = "https://movies.example.com"   # optional, for the printed link
+```
+
+Then give each person their own link (a new link replaces the old one):
+
+```sh
+noctura-server addon-link alice
+noctura-server addon-revoke alice
+```
+
+At home, the link on port 8787 works as it is. To use it away from home, put an
+HTTPS reverse proxy in front of the add-on port, which only listens on
+`127.0.0.1:8788` and serves nothing but the add-on. For example, with Caddy:
+
+```
+movies.example.com {
+    reverse_proxy 127.0.0.1:8788
+}
+```
+
+Never point a proxy at port 8787: that port trusts every local address.
+
 ## License
 
 [GPL-3.0-or-later](LICENSE)

@@ -7,7 +7,10 @@
 //!     noctura-server add-user NUME      (parola se cere în terminal sau vine pe stdin)
 //!     noctura-server remove-user NUME
 //!     noctura-server users
+//!     noctura-server addon-link NUME    (linkul de pus în Stremio)
+//!     noctura-server addon-revoke NUME
 
+mod addon;
 mod args;
 mod serve;
 mod users;
@@ -29,6 +32,8 @@ fn main() {
         Command::AddUser(name) => users::add(&options, name),
         Command::RemoveUser(name) => users::remove(&options, name),
         Command::Users => users::list(&options),
+        Command::AddonLink(name) => addon::link(&options, name),
+        Command::AddonRevoke(name) => addon::revoke(&options, name),
     };
     if let Err(error) = done {
         eprintln!("noctura-server: {error:#}");

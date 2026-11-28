@@ -76,7 +76,7 @@ impl Accounts {
 }
 
 /// Ajunge SHA-256, fără argon2: cheia are deja 32 de octeți aleatori, nu e o parolă.
-fn hash_of(token: &str) -> String {
+pub(crate) fn hash_of(token: &str) -> String {
     let mut hex = String::new();
     for byte in Sha256::digest(token.as_bytes()) {
         hex.push_str(&format!("{byte:02x}"));

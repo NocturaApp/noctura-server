@@ -2,6 +2,8 @@
 //! toate interfețele (`0.0.0.0`), ca dispozitivele din casă să ajungă la el.
 //! Cine îl pornește primește canalul de cereri pentru motor și răspunde cu
 //! `answer`. Când `Running` dispare, dispare și serverul, cu tot ce rula în el.
+//! Cu filme proprii în setări (folder sau S3), pornește și catalogul lor și
+//! portul add-on-ului Stremio (`addon_listen.rs`).
 
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
@@ -12,22 +14,29 @@ use tokio::net::TcpListener;
 use tokio::runtime::Runtime;
 
 use crate::accounts::Accounts;
+use crate::addon_listen::listen;
 use crate::ask::{self, Ask, Asks};
 use crate::config::Config;
 use crate::live::{IDLE, Live};
 use crate::routes::routes;
+use crate::s3::S3;
+use crate::settings::Settings;
+use crate::shelf::{Media, Shelf, keep_fresh};
 use crate::state::State;
 
 pub struct Running {
     runtime: Runtime,
     asks: Asks,
     pub port: u16,
+    /// Portul add-on-ului Stremio, pe 127.0.0.1; `None` fără filme proprii.
+    pub addon_port: Option<u16>,
 }
 
 /// Pornește serverul; dă și canalul pe care vin cererile pentru motor.
 pub fn start(config: Config) -> anyhow::Result<(Running, mpsc::UnboundedReceiver<Ask>)> {
     // Conturile se deschid acum, ca un folder fără drept de scriere să se vadă la pornire.
     Accounts::open(&config.accounts())?;
+    let media = media(&config)?;
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .thread_name("noctura-server")
         .worker_threads(2)
@@ -39,11 +48,18 @@ pub fn start(config: Config) -> anyhow::Result<(Running, mpsc::UnboundedReceiver
     let state = State {
         config,
         live: Live::default(),
+        media: media.clone(),
         asks: asks.clone(),
         local: reqwest::Client::builder().no_proxy().build()?,
         login_turn: Arc::new(tokio::sync::Mutex::new(())),
     };
     runtime.spawn(release_idle(state.live.clone(), asks.clone()));
+    let mut addon_port = None;
+    if media.settings.has_media() {
+        runtime.spawn(keep_fresh(media.clone(), reqwest::Client::new()));
+        let port = media.settings.addon.port;
+        addon_port = Some(listen(&runtime, state.clone(), port)?);
+    }
     let app = routes(state).into_make_service_with_connect_info::<SocketAddr>();
     runtime.spawn(async move {
         if let Err(error) = axum::serve(listener, app).await {
@@ -54,8 +70,24 @@ pub fn start(config: Config) -> anyhow::Result<(Running, mpsc::UnboundedReceiver
         runtime,
         asks,
         port,
+        addon_port,
     };
     Ok((running, receiver))
+}
+
+/// Setările citite la pornire: o greșeală în fișier oprește pornirea, ca să se vadă.
+fn media(config: &Config) -> anyhow::Result<Media> {
+    let settings = Settings::read(&config.settings())?;
+    let s3 = match &settings.s3 {
+        Some(s3) => Some(S3::new(s3)?),
+        None => None,
+    };
+    Ok(Media {
+        settings,
+        s3,
+        shelf: Shelf::default(),
+        matches: config.matches(),
+    })
 }
 
 /// O dată pe minut, filmele pe care nu le mai citește nimeni se eliberează.

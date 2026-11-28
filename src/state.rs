@@ -1,4 +1,5 @@
-//! Ce împart toate cererile: unde sunt datele (conturi și sesiuni), filmele deschise,
+//! Ce împart toate cererile: unde sunt datele (conturi și sesiuni), catalogul
+//! add-on-ului Stremio, filmele deschise,
 //! canalul către motor și clientul HTTP spre serverul local al motorului.
 
 use std::sync::Arc;
@@ -10,11 +11,13 @@ use crate::ask::Asks;
 use crate::config::Config;
 use crate::cookie;
 use crate::live::Live;
+use crate::shelf::Media;
 
 #[derive(Clone)]
 pub struct State {
     pub config: Config,
     pub live: Live,
+    pub media: Media,
     pub asks: Asks,
     /// Doar spre 127.0.0.1, deci fără proxy și fără VPN (vezi `forward.rs`).
     pub local: reqwest::Client,
@@ -38,6 +41,13 @@ impl State {
         }
         let accounts = self.accounts()?;
         let id = accounts.player_account(key?).ok()??;
+        accounts.find(id).ok()?
+    }
+
+    /// Contul cheii din adresa add-on-ului Stremio; un cont șters nu mai trece.
+    pub fn addon_user(&self, token: &str) -> Option<Account> {
+        let accounts = self.accounts()?;
+        let id = accounts.addon_account(token).ok()??;
         accounts.find(id).ok()?
     }
 

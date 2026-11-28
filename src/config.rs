@@ -1,5 +1,6 @@
 //! Unde stă fiecare lucru al serverului: biblioteca Mac-ului (de unde vin filmele),
-//! conturile și biblioteca fiecărui cont, toate în folderul de date al lui Noctura.
+//! conturile, biblioteca fiecărui cont și fișierul de configurare (vezi
+//! `settings.rs`), toate în folderul de date al lui Noctura.
 
 use std::path::PathBuf;
 
@@ -25,6 +26,16 @@ impl Config {
     /// Biblioteca aplicației: titlurile văzute pe acest calculator sunt lista de filme.
     pub fn library(&self) -> PathBuf {
         self.data.join("library.db")
+    }
+
+    /// Filmele și serialele proprii ale serverului, S3 și add-on-ul Stremio.
+    pub fn settings(&self) -> PathBuf {
+        self.data.join("server").join("noctura-server.toml")
+    }
+
+    /// Răspunsurile Cinemeta ținute minte (vezi `matches.rs`).
+    pub fn matches(&self) -> PathBuf {
+        self.data.join("server").join("matches.db")
     }
 
     pub fn accounts(&self) -> PathBuf {

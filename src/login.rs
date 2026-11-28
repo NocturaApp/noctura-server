@@ -49,10 +49,10 @@ fn check(path: &std::path::Path, login: &Login) -> anyhow::Result<Option<String>
 }
 
 pub async fn logout(Shared(state): Shared<State>, headers: HeaderMap) -> Response {
-    if let (Some(token), Some(accounts)) = (cookie::token(&headers), state.accounts()) {
-        if let Err(error) = accounts.end_session(&token) {
-            eprintln!("noctura-server: nu pot închide sesiunea: {error:#}");
-        }
+    if let (Some(token), Some(accounts)) = (cookie::token(&headers), state.accounts())
+        && let Err(error) = accounts.end_session(&token)
+    {
+        eprintln!("noctura-server: nu pot închide sesiunea: {error:#}");
     }
     [(SET_COOKIE, cookie::clear())].into_response()
 }

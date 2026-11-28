@@ -9,7 +9,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::password::{hash, verify};
 use crate::rules::{Refused, check};
-use crate::sessions;
+use crate::{addon_tokens, sessions};
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS accounts (
     id             INTEGER PRIMARY KEY,
@@ -46,6 +46,7 @@ impl Accounts {
     fn with_tables(conn: Connection) -> anyhow::Result<Accounts> {
         conn.execute_batch(SCHEMA)?;
         conn.execute_batch(sessions::SCHEMA)?;
+        conn.execute_batch(addon_tokens::SCHEMA)?;
         Ok(Accounts { conn })
     }
 
@@ -67,10 +68,14 @@ impl Accounts {
         })
     }
 
-    /// Contul pleacă împreună cu sesiunile lui, ca nimeni să nu mai intre cu ele.
+    /// Contul pleacă împreună cu sesiunile și cheia Stremio, ca nimeni să nu mai intre cu ele.
     pub fn remove(&self, id: i64) -> anyhow::Result<()> {
         self.conn
             .execute("DELETE FROM sessions WHERE account_id = ?1", params![id])?;
+        self.conn.execute(
+            "DELETE FROM addon_tokens WHERE account_id = ?1",
+            params![id],
+        )?;
         self.conn
             .execute("DELETE FROM accounts WHERE id = ?1", params![id])?;
         Ok(())
