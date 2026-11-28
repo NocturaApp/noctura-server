@@ -1,5 +1,5 @@
 //! Căutările add-on-ului în catalog: titlurile unui fel (`movie`, `series`),
-//! un titlu după id și fișierele unui id Stremio. La seriale id-ul de stream are
+//! un titlu după id, fișierele unui id Stremio și numele unui fișier. La seriale id-ul de stream are
 //! și sezonul și episodul: `tt0903747:1:4`.
 
 use crate::catalog::{Catalog, Shown};
@@ -50,6 +50,24 @@ impl Catalog {
 
     pub fn file(&self, id: &str) -> Option<&Found> {
         self.files.iter().find(|found| found.id == id)
+    }
+
+    /// Numele de arătat pentru un fișier: „Sintel”, sau „Breaking Bad S01E04”.
+    pub fn file_name(&self, id: &str) -> Option<String> {
+        for shown in &self.titles {
+            for entry in &shown.entries {
+                if self.files[entry.file].id != id {
+                    continue;
+                }
+                return match entry.episode {
+                    Some((season, episode)) => {
+                        Some(format!("{} S{season:02}E{episode:02}", shown.name))
+                    }
+                    None => Some(shown.name.clone()),
+                };
+            }
+        }
+        None
     }
 }
 

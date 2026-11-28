@@ -15,6 +15,12 @@ const canEdit = () => role === "administrator" || role === "editor";
 // La pornire: lista de filme, sau login-ul dacă nu ești logat.
 async function start() {
   document.documentElement.lang = LANG;
+  // Invitațiile și linkurile pentru invitați merg fără cont (people.js).
+  const [, page, code] = location.pathname.split("/");
+  if (page === "join" || page === "watch") {
+    page === "join" ? showJoin(code) : showWatch(code);
+    return;
+  }
   const logout = document.getElementById("logout");
   logout.textContent = t("logout");
   logout.onclick = async () => {

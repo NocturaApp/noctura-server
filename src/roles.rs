@@ -1,6 +1,6 @@
 //! Rolurile fixe ale conturilor (PLAN.md, secțiunea 13): administratorul face tot,
 //! editorul adaugă și schimbă filme, membrul doar se uită. Rolurile nu se fac de
-//! mână, sunt doar acestea. Invitatul (fără cont, printr-un link) vine mai târziu.
+//! mână, sunt doar acestea. Invitatul n-are cont, doar un link (`shares.rs`).
 
 use serde::Serialize;
 

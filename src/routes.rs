@@ -2,7 +2,8 @@
 //! casă nu răspunde nimic, nici măcar pagina de login. Add-on-ul Stremio e și
 //! aici, pentru Stremio din casă; din afară ajunge doar el, prin `addon_listen.rs`.
 //! Pagina „Adaugă” (`upload_routes.rs`) și filmele proprii ale serverului în pagina
-//! web (`own_routes.rs`) sunt doar aici, în casă.
+//! web (`own_routes.rs`), invitațiile și linkurile pentru invitați
+//! (`people_routes.rs`) sunt doar aici, în casă.
 
 use axum::Router;
 use axum::middleware::from_fn;
@@ -15,6 +16,7 @@ use crate::lan::only_lan;
 use crate::login::{login, logout, play_key};
 use crate::own_routes::own_routes;
 use crate::pages::{index, script, style};
+use crate::people_routes::people_routes;
 use crate::progress::progress;
 use crate::state::State;
 use crate::stream::stream;
@@ -35,6 +37,7 @@ pub fn routes(state: State) -> Router {
         .merge(upload_routes())
         .merge(own_routes())
         .merge(admin_routes())
+        .merge(people_routes())
         .layer(from_fn(only_lan))
         .with_state(state)
 }

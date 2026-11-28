@@ -2,7 +2,8 @@
 //! (`Noctura/server/accounts.db`): numele și hash-ul parolei. Istoricul fiecărui
 //! cont stă în biblioteca lui (vezi `user_library.rs`), nu aici. Tot aici stau
 //! și sesiunile de login (vezi `sessions.rs`), rolul contului (`account_roles.rs`)
-//! și jurnalul schimbărilor din bibliotecă (`journal.rs`).
+//! jurnalul schimbărilor din bibliotecă (`journal.rs`), invitațiile (`invites.rs`)
+//! și linkurile pentru invitați (`shares.rs`).
 
 use std::path::Path;
 
@@ -13,7 +14,7 @@ use crate::account_roles::{add_role_column, role_of};
 use crate::password::{hash, verify};
 use crate::roles::Role;
 use crate::rules::{Refused, check};
-use crate::{addon_tokens, journal, own_progress, sessions};
+use crate::{addon_tokens, invites, journal, own_progress, sessions, shares};
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS accounts (
     id             INTEGER PRIMARY KEY,
@@ -55,6 +56,8 @@ impl Accounts {
         conn.execute_batch(addon_tokens::SCHEMA)?;
         conn.execute_batch(journal::SCHEMA)?;
         conn.execute_batch(own_progress::SCHEMA)?;
+        conn.execute_batch(invites::SCHEMA)?;
+        conn.execute_batch(shares::SCHEMA)?;
         Ok(Accounts { conn })
     }
 

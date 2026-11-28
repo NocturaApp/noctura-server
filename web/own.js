@@ -1,6 +1,7 @@
 // Filmele și serialele serverului (din folder sau S3). Pagina unui titlu arată
 // fișierele lui; editorii pot alege alt titlu din Cinemeta („Nu e ăsta?”) și pot
-// șterge un fișier sau îi pot pune o subtitrare (subtitles.js). Serverul verifică rolul oricum, la fiecare cerere.
+// șterge un fișier, îi pot pune o subtitrare (subtitles.js) sau îl pot da
+// cuiva fără cont, printr-un link (people.js). Serverul verifică rolul oricum, la fiecare cerere.
 
 "use strict";
 
@@ -37,7 +38,8 @@ function fileRow(title, file, note) {
     return playButton;
   }
   const remove = make("button", { className: "quiet", textContent: t("remove"), onclick: () => removeFile(title, file, note) });
-  return make("div", { className: "row" }, [playButton, subtitleButton(file, note), remove]);
+  const share = make("button", { className: "quiet", textContent: t("share"), onclick: () => shareFile(file, note) });
+  return make("div", { className: "row" }, [playButton, subtitleButton(file, note), share, remove]);
 }
 
 async function rematch(title, meta, note) {
@@ -52,6 +54,18 @@ async function rematch(title, meta, note) {
   const found = await answer.json();
   Object.assign(title, { id: found.id, name: found.name, poster: found.poster, year: parseInt(found.releaseInfo) || null });
   showTitle(title);
+}
+
+// Un link de o săptămână pentru cineva fără cont; se retrage din „Conturi”.
+async function shareFile(file, note) {
+  const body = JSON.stringify({ id: file.id, days: 7 });
+  const answer = await fetch("/api/shares", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+  if (!answer.ok) {
+    note.textContent = t(await reason(answer));
+    return;
+  }
+  const made = await answer.json();
+  note.replaceChildren(t("shareMade"), linkToGive(`/watch/${made.code}`));
 }
 
 async function removeFile(title, file, note) {

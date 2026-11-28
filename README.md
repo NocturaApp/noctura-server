@@ -105,6 +105,18 @@ Old SRT files in Windows-1250 (common for Romanian) are read correctly. Editors 
 add one from a title's page with **Subtitles**; a new one replaces the old one in
 the same language.
 
+### Invites and guest links
+
+Nobody signs up on their own. An administrator makes an invite link on the
+**Accounts** page, with the role already chosen; the person opens it, picks a name
+and a password, and is signed in. A link works once, for 7 days, and can be
+withdrawn before that.
+
+Editors can **Share** a single movie or episode with someone who has no account:
+the `/watch/…` link plays only that file (with its subtitles) for 7 days, until it
+is withdrawn on the **Accounts** page. Like the rest of the web page, both links
+answer only inside the home network for now.
+
 ## License
 
 [GPL-3.0-or-later](LICENSE)
