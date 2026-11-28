@@ -13,7 +13,7 @@ const WORDS = {
     back: "Înapoi", vlc: "Deschide în VLC", copy: "Copiază linkul", copied: "Copiat",
     cannot: "Browserul nu poate reda acest fișier (de exemplu MKV sau HEVC). Deschide-l în VLC.",
     failed: "Filmul nu poate porni acum.", seen: "Văzut", left: "min rămase",
-    episodes: "episoade", offline: "Serverul nu răspunde.",
+    episode: "episod", episodes: "episoade", offline: "Serverul nu răspunde.",
     // Pagina „Adaugă” și motivele date de server (`no-folder` și celelalte).
     add: "Adaugă", addTitle: "Adaugă filme și seriale",
     dropHere: "Trage aici filmele sau un folder cu un sezon întreg.", choose: "Alege fișiere",
@@ -31,6 +31,11 @@ const WORDS = {
     "bad-title": "Titlul e gol. Caută filmul sau redenumește fișierul.",
     "bad-episode": "Nu știu ce episod e.", "not-finished": "Filmul nu s-a încărcat până la capăt.",
     "unknown-title": "Cinemeta nu mai știe de titlul ales.", cinemeta: "Cinemeta nu răspunde acum.",
+    notDone: "Nu a mers. Încearcă din nou.",
+    // Filmele serverului (own.js).
+    own: "Pe acest server", remove: "Șterge",
+    confirmRemove: "Ștergi definitiv fișierul de pe server? Nu se mai poate recupera.",
+    "s3-read-only": "Fișierele din S3 nu se pot șterge de aici deocamdată.",
   },
   en: {
     name: "Name", password: "Password", enter: "Sign in", wrong: "Wrong name or password.",
@@ -39,7 +44,7 @@ const WORDS = {
     back: "Back", vlc: "Open in VLC", copy: "Copy link", copied: "Copied",
     cannot: "This browser can't play this file (for example MKV or HEVC). Open it in VLC.",
     failed: "The movie can't start right now.", seen: "Watched", left: "min left",
-    episodes: "episodes", offline: "The server isn't answering.",
+    episode: "episode", episodes: "episodes", offline: "The server isn't answering.",
     add: "Add", addTitle: "Add movies and series",
     dropHere: "Drop movies here, or a folder with a whole season.", choose: "Choose files",
     skipped: "Files that aren't movies were left out.", uploading: "Uploading…",
@@ -56,6 +61,10 @@ const WORDS = {
     "bad-title": "The title is empty. Search for the movie or rename the file.",
     "bad-episode": "I can't tell which episode this is.", "not-finished": "The movie didn't finish uploading.",
     "unknown-title": "Cinemeta no longer knows the chosen title.", cinemeta: "Cinemeta isn't answering right now.",
+    notDone: "That didn't work. Try again.",
+    own: "On this server", remove: "Delete",
+    confirmRemove: "Delete this file from the server for good? It can't be recovered.",
+    "s3-read-only": "Files in S3 can't be deleted from here yet.",
   },
 };
 const LANG = navigator.language.toLowerCase().startsWith("ro") ? "ro" : "en";

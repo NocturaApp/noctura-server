@@ -3,8 +3,14 @@
 
 "use strict";
 
-// Lista de la server: titluri, fiecare cu fișierele (episoadele) lui.
+// Lista de la server: titluri, fiecare cu fișierele (episoadele) lui. `films` vin
+// din biblioteca aplicației (torrente), `own` sunt filmele serverului (own.js).
 let films = [];
+let own = [];
+let role = "";
+
+// Doar o scurtătură: serverul verifică rolul la fiecare cerere care schimbă ceva.
+const canEdit = () => role === "administrator" || role === "editor";
 
 // La pornire: lista de filme, sau login-ul dacă nu ești logat.
 async function start() {
@@ -32,13 +38,15 @@ async function loadFilms() {
   }
   const body = await answer.json();
   films = body.films;
+  role = body.role;
+  const shelf = await fetch("/api/shelf");
+  own = shelf.ok ? await shelf.json() : [];
   document.getElementById("who").textContent = body.user;
   document.getElementById("logout").hidden = false;
-  // Doar o scurtătură: serverul verifică rolul și la fiecare cerere din „Adaugă”.
   const add = document.getElementById("add");
   add.textContent = t("add");
   add.onclick = showAdd;
-  add.hidden = !(body.role === "administrator" || body.role === "editor");
+  add.hidden = !canEdit();
   showList();
 }
 

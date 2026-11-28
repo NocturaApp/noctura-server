@@ -13,6 +13,7 @@ pub const USAGE: &str = "Folosire:
   noctura-server set-role NUME ROL
   noctura-server remove-user NUME
   noctura-server users
+  noctura-server journal            (cine a publicat, schimbat sau șters filme)
   noctura-server addon-link NUME     (linkul de Stremio; înlocuiește linkul vechi)
   noctura-server addon-revoke NUME";
 
@@ -22,6 +23,7 @@ pub enum Command {
     SetRole(String, Role),
     RemoveUser(String),
     Users,
+    Journal,
     AddonLink(String),
     AddonRevoke(String),
 }
@@ -60,6 +62,7 @@ pub fn read_args(args: Vec<String>) -> Result<Options, String> {
             }
             "remove-user" => options.command = Command::RemoveUser(value(rest.next(), &arg)?),
             "users" => options.command = Command::Users,
+            "journal" => options.command = Command::Journal,
             "addon-link" => options.command = Command::AddonLink(value(rest.next(), &arg)?),
             "addon-revoke" => options.command = Command::AddonRevoke(value(rest.next(), &arg)?),
             _ => return Err(format!("nu știu ce înseamnă „{arg}”")),

@@ -1,25 +1,18 @@
 //! Variantele de redare și fișierul filmului. Fiecare variantă e o adresă a
 //! serverului (`/addon/file/{id}` sau `/addon/{cheie}/file/{id}`), verificată ca
-//! orice altă cerere (`addon_access.rs`). Un fișier de pe disc vine cu salt oriunde
-//! (`Range`). Unul din S3, în modul public, trimite mai departe (307) la o adresă
-//! pre-semnată; în modul privat octeții trec prin server (`s3_relay.rs`), deci
-//! nicio adresă S3 nu ajunge la client.
+//! orice altă cerere (`addon_access.rs`). Octeții vin din `media_serve.rs`.
 
 use axum::Json;
-use axum::body::Body;
 use axum::extract::{Path, Request, State as Shared};
 use axum::http::header::HOST;
 use axum::http::{HeaderMap, StatusCode};
-use axum::response::{IntoResponse, Redirect, Response};
-use tower::ServiceExt;
-use tower_http::services::ServeFile;
+use axum::response::{IntoResponse, Response};
 
 use crate::addon_access::access;
 use crate::addon_json::{Hints, Stream, Streams};
 use crate::addon_routes::{Wanted, json_name};
-use crate::media_scan::{Found, Place};
-use crate::s3_relay::relay;
-use crate::settings::Mode;
+use crate::media_scan::Found;
+use crate::media_serve::serve;
 use crate::state::State;
 
 pub async fn stream(
@@ -86,17 +79,5 @@ pub async fn file(
     let Some(found) = catalog.file(&wanted.id) else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    let (Place::S3(key), Some(s3)) = (&found.place, &state.media.s3) else {
-        return match &found.place {
-            Place::Disk(path) => match ServeFile::new(path).oneshot(request).await {
-                Ok(response) => response.map(Body::new),
-                Err(never) => match never {},
-            },
-            Place::S3(_) => StatusCode::NOT_FOUND.into_response(),
-        };
-    };
-    match state.media.settings.addon.mode {
-        Mode::Public => Redirect::temporary(&s3.play_url(key)).into_response(),
-        Mode::Private => relay(&state.media.client, s3, key, request.headers()).await,
-    }
+    serve(&state, found, request).await
 }

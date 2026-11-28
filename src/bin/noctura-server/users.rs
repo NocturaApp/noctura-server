@@ -35,6 +35,17 @@ pub fn list(options: &Options) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Ultimele 100 de schimbări: publicări, potriviri schimbate, ștergeri.
+pub fn journal(options: &Options) -> anyhow::Result<()> {
+    for line in Accounts::open(&options.config.accounts())?.journal(100)? {
+        println!(
+            "{}  {}  {}  {}",
+            line.at, line.account, line.action, line.what
+        );
+    }
+    Ok(())
+}
+
 pub fn set_role(options: &Options, name: &str, role: Role) -> anyhow::Result<()> {
     let accounts = Accounts::open(&options.config.accounts())?;
     let account = find(&accounts, name)?;

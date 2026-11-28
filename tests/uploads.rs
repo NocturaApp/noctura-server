@@ -104,6 +104,13 @@ fn editors_publish_movies_and_members_cannot() {
         assert_eq!(std::fs::read(placed).unwrap(), FILM);
         in_the_catalog(&addon).await;
     });
+    let journal = accounts.journal(5).unwrap();
+    assert_eq!(journal.len(), 1);
+    assert_eq!(
+        (journal[0].account.as_str(), journal[0].action.as_str()),
+        ("Eva", "publish")
+    );
+    assert_eq!(journal[0].what, "Sintel (2010)/Sintel (2010).mkv");
 }
 
 async fn upload_in_two_pieces(web: &reqwest::Client, base: &str, cookie: &str, id: &str) {

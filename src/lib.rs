@@ -10,7 +10,8 @@
 //! port separat, pus în spatele unui reverse proxy cu HTTPS (`addon_listen.rs`).
 //!
 //! Conturile au roluri fixe (`roles.rs`). Editorii și administratorii pun filme
-//! noi din pagina „Adaugă” (`upload_routes.rs`), direct în folderul serverului.
+//! noi din pagina „Adaugă” (`upload_routes.rs`), direct în folderul serverului,
+//! și le schimbă sau le șterg din pagina web (`own_routes.rs`), cu jurnal (`journal.rs`).
 
 mod account_roles;
 #[cfg(test)]
@@ -40,6 +41,7 @@ mod config;
 mod cookie;
 mod films;
 mod forward;
+mod journal;
 mod lan;
 mod live;
 mod login;
@@ -48,7 +50,13 @@ mod media_name;
 #[cfg(test)]
 mod media_name_tests;
 mod media_scan;
+mod media_serve;
 mod open_film;
+mod own_delete;
+mod own_list;
+mod own_play;
+mod own_rematch;
+mod own_routes;
 mod pages;
 mod password;
 mod progress;

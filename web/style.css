@@ -105,4 +105,7 @@ video { width: 100%; max-height: 78vh; background: #000; border-radius: 12px; }
 .upload .note { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; margin: 4px 0; }
 .upload .bar { margin: 8px 0; }
 .upload button.quiet { background: var(--line); }
+/* Pagina unui film al serverului: posterul lângă fișiere, ca un rând din „Adaugă”. */
+.upload h2 { margin-top: 0; }
+.upload .episodes .row { margin: 0; }
 .grid.small { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }

@@ -1,6 +1,7 @@
 // Playerul: un <video> care citește filmul de la server, cu salt oriunde (HTTP
 // Range). Pornește de unde ai rămas și salvează poziția la 10 secunde, la pauză
-// și la închiderea paginii, în istoricul contului tău.
+// și la închiderea paginii, în istoricul contului tău. Filmele serverului (own.js)
+// au un `id` în loc de torrent; pentru ele poziția nu se ține minte încă.
 
 "use strict";
 
@@ -8,7 +9,7 @@ const SAVE_EVERY_MS = 10000;
 let saving = null;
 
 function play(film, file) {
-  const address = `/stream/${file.hash}/${file.index}`;
+  const address = file.hash ? `/stream/${file.hash}/${file.index}` : `/api/media/${file.id}`;
   const video = make("video", { src: address, controls: true, autoplay: true, playsInline: true });
   const error = make("p", { className: "error" });
   const back = make("button", { className: "quiet", textContent: t("back"), onclick: () => leave(video) });
@@ -29,7 +30,7 @@ function play(film, file) {
 
 // Ține minte poziția și în lista din pagină, ca „Continuă” să fie la zi fără reîncărcare.
 function save(file, video) {
-  if (!(video.duration > 0) || video.currentTime <= 0) {
+  if (!file.hash || !(video.duration > 0) || video.currentTime <= 0) {
     return;
   }
   file.position = video.currentTime;

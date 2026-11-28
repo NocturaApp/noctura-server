@@ -8,6 +8,7 @@
 //!     noctura-server set-role NUME ROL  (administrator, editor sau member)
 //!     noctura-server remove-user NUME
 //!     noctura-server users
+//!     noctura-server journal         (ultimele schimbări din bibliotecă)
 //!     noctura-server addon-link NUME    (linkul de pus în Stremio)
 //!     noctura-server addon-revoke NUME
 
@@ -34,6 +35,7 @@ fn main() {
         Command::SetRole(name, role) => users::set_role(&options, name, *role),
         Command::RemoveUser(name) => users::remove(&options, name),
         Command::Users => users::list(&options),
+        Command::Journal => users::journal(&options),
         Command::AddonLink(name) => addon::link(&options, name),
         Command::AddonRevoke(name) => addon::revoke(&options, name),
     };

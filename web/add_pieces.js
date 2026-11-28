@@ -37,5 +37,5 @@ async function reason(answer) {
     return "notEditor";
   }
   const text = await answer.text();
-  return WORDS[LANG][text] ? text : "uploadFailed";
+  return WORDS[LANG][text] ? text : "notDone";
 }

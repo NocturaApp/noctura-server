@@ -33,9 +33,10 @@ pub async fn publish(
     Path(id): Path<String>,
     Json(chosen): Json<Chosen>,
 ) -> Response {
-    if let Err(status) = state.editor(&headers) {
-        return status.into_response();
-    }
+    let account = match state.editor(&headers) {
+        Ok(account) => account,
+        Err(status) => return status.into_response(),
+    };
     let folder = match upload_folder(&state) {
         Ok(folder) => folder,
         Err(refused) => return refused.into_response(),
@@ -70,6 +71,7 @@ pub async fn publish(
         found.as_ref(),
     ) {
         Ok(Moved::Done) => {
+            state.note(&account, "publish", &relative);
             state.media.shelf.wake();
             Json(json!({ "path": relative })).into_response()
         }

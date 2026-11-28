@@ -19,7 +19,8 @@ Then open `http://<this computer's address>:8787` on another device.
 
 Options: `--data DIR`, `--cache DIR`, and `--vpn INTERFACE [--kill-switch]` or
 `--proxy socks5://…` to keep the torrent traffic private. Other commands:
-`set-role NAME ROLE`, `remove-user NAME`, `users`.
+`set-role NAME ROLE`, `remove-user NAME`, `users`, and `journal` (who published,
+rematched or deleted what, and when).
 
 Each account has one of three roles: **administrator**, **editor** (adds movies
 and series) or **member** (watches). The server checks the role on every request.
@@ -87,6 +88,11 @@ a folder with a whole season, onto the page. They upload in 8 MB pieces into
 poster). "Not this one?" searches Cinemeta again, and nothing reaches the catalog
 before **Publish**, which files it as `Title (Year)/Title (Year).mkv` or
 `Show/Season 01/Show S01E04.mkv`. Uploads left unfinished are deleted after two days.
+
+The server's own movies and series show up for every account under **On this
+server** on the home page, and play in the browser (or in VLC). On a title's page,
+editors can pick another Cinemeta title ("Not this one?") or delete a file from the
+folder; files in S3 can't be deleted from the page yet.
 
 ## License
 

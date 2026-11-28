@@ -1,6 +1,6 @@
 //! Ce împart testele add-on-ului: un folder cu un film și un episod, setările
 //! serverului, contul „Ana” (primul, deci administrator) și un Cinemeta fals
-//! care știe doar de „Sintel”: la căutare și după id.
+//! care știe doar de „Sintel”: la căutare și după id (plus un serial, doar după id).
 //! Nu fiecare test le folosește pe toate.
 #![allow(dead_code)]
 
@@ -73,6 +73,9 @@ async fn search(UrlPath((kind, _search)): UrlPath<(String, String)>) -> Json<Val
 async fn meta(UrlPath((kind, file)): UrlPath<(String, String)>) -> Result<Json<Value>, StatusCode> {
     match (kind.as_str(), file.as_str()) {
         ("movie", "tt1727587.json") => Ok(Json(json!({ "meta": sintel() }))),
+        // Doar după id: un editor îl alege pentru „Show” (`tests/own_media.rs`).
+        ("series", "tt0903747.json") => Ok(Json(json!({ "meta": {"id": "tt0903747",
+            "name": "Breaking Bad", "releaseInfo": "2008-2013", "poster": ""} }))),
         _ => Err(StatusCode::NOT_FOUND),
     }
 }

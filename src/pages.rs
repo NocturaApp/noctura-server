@@ -33,6 +33,7 @@ pub async fn script(Path(name): Path<String>) -> Response {
         "add_preview.js" => include_str!("../web/add_preview.js"),
         "add_search.js" => include_str!("../web/add_search.js"),
         "add.js" => include_str!("../web/add.js"),
+        "own.js" => include_str!("../web/own.js"),
         "app.js" => include_str!("../web/app.js"),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
