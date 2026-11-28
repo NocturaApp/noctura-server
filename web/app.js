@@ -1,4 +1,4 @@
-// Pagina serverului de acasă Swell: la pornire, lista de filme sau login-ul.
+// Pagina serverului de acasă Noctura: la pornire, lista de filme sau login-ul.
 // Fără biblioteci: fiecare ecran e într-un script mic (login.js, list.js, player.js).
 
 "use strict";

@@ -46,7 +46,7 @@ impl State {
         match Accounts::open(&self.config.accounts()) {
             Ok(accounts) => Some(accounts),
             Err(error) => {
-                eprintln!("swell-server: nu pot citi conturile: {error:#}");
+                eprintln!("noctura-server: nu pot citi conturile: {error:#}");
                 None
             }
         }

@@ -1,4 +1,4 @@
-//! Octeții filmului vin de la serverul local al motorului (`swell-torrent`), care
+//! Octeții filmului vin de la serverul local al motorului (`noctura-torrent`), care
 //! știe deja de `Range`, de sursa web și de kill switch. Aici doar îi dăm mai
 //! departe browserului, cu anteturile care contează pentru salt și durată.
 

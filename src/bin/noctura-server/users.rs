@@ -1,10 +1,10 @@
 //! Conturile, din terminal. Parola se cere fără ecou când rulăm într-un terminal;
-//! altfel (de exemplu `echo parola | swell-server add-user Ana` în Docker) se
+//! altfel (de exemplu `echo parola | noctura-server add-user Ana` în Docker) se
 //! citește prima linie de pe stdin.
 
 use std::io::{BufRead, IsTerminal};
 
-use swell_server::{Accounts, remove_account};
+use noctura_server::{Accounts, remove_account};
 
 use crate::args::Options;
 

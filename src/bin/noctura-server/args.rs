@@ -3,15 +3,15 @@
 
 use std::path::PathBuf;
 
-use swell_server::{Config, PORT};
-use swell_torrent::{Network, Route, cache_folder};
+use noctura_server::{Config, PORT};
+use noctura_torrent::{Network, Route, cache_folder};
 
 pub const USAGE: &str = "Folosire:
-  swell-server [--port 8787] [--data DIR] [--cache DIR]
+  noctura-server [--port 8787] [--data DIR] [--cache DIR]
                [--vpn INTERFAȚĂ [--kill-switch] | --proxy socks5://...]
-  swell-server add-user NUME
-  swell-server remove-user NUME
-  swell-server users";
+  noctura-server add-user NUME
+  noctura-server remove-user NUME
+  noctura-server users";
 
 pub enum Command {
     Serve,

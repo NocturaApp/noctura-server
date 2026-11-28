@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-use swell_torrent::Opened;
+use noctura_torrent::Opened;
 
 /// Cât așteptăm după ultima cerere până eliberăm torrentul.
 pub const IDLE: Duration = Duration::from_secs(10 * 60);

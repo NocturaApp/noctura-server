@@ -1,10 +1,10 @@
 //! Ce cere serverul motorului de torrent. Motorul rămâne al celui care l-a pornit
-//! (aplicația sau `swell-server` fără interfață), care primește cererile pe un
+//! (aplicația sau `noctura-server` fără interfață), care primește cererile pe un
 //! canal și le dă mai departe cu `Running::answer`. Așa, serverul nu ține motorul
 //! și nu-l încurcă atunci când aplicația îl repornește pe alt drum (VPN, proxy).
 
 use futures::channel::{mpsc, oneshot};
-use swell_torrent::{Opened, Pick};
+use noctura_torrent::{Opened, Pick};
 
 pub enum Ask {
     /// Deschide torrentul de la `source` și pregătește fișierul `pick`.

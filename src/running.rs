@@ -1,4 +1,4 @@
-//! Serverul pornit: un runtime tokio al lui, ca în `swell-torrent`, ascultând pe
+//! Serverul pornit: un runtime tokio al lui, ca în `noctura-torrent`, ascultând pe
 //! toate interfețele (`0.0.0.0`), ca dispozitivele din casă să ajungă la el.
 //! Cine îl pornește primește canalul de cereri pentru motor și răspunde cu
 //! `answer`. Când `Running` dispare, dispare și serverul, cu tot ce rula în el.
@@ -7,7 +7,7 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 
 use futures::channel::{mpsc, oneshot};
-use swell_torrent::{Engine, Opened};
+use noctura_torrent::{Engine, Opened};
 use tokio::net::TcpListener;
 use tokio::runtime::Runtime;
 
@@ -29,7 +29,7 @@ pub fn start(config: Config) -> anyhow::Result<(Running, mpsc::UnboundedReceiver
     // Conturile se deschid acum, ca un folder fără drept de scriere să se vadă la pornire.
     Accounts::open(&config.accounts())?;
     let runtime = tokio::runtime::Builder::new_multi_thread()
-        .thread_name("swell-server")
+        .thread_name("noctura-server")
         .worker_threads(2)
         .enable_all()
         .build()?;
@@ -47,7 +47,7 @@ pub fn start(config: Config) -> anyhow::Result<(Running, mpsc::UnboundedReceiver
     let app = routes(state).into_make_service_with_connect_info::<SocketAddr>();
     runtime.spawn(async move {
         if let Err(error) = axum::serve(listener, app).await {
-            eprintln!("swell-server: serverul s-a oprit: {error}");
+            eprintln!("noctura-server: serverul s-a oprit: {error}");
         }
     });
     let running = Running {

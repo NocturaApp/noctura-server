@@ -9,7 +9,7 @@ const WORDS = {
   ro: {
     name: "Nume", password: "Parolă", enter: "Intră", wrong: "Nume sau parolă greșită.",
     logout: "Ieși", continue: "Continuă vizionarea", all: "Toate filmele",
-    empty: "Nu e niciun film încă. Pornește un film în Swell pe calculator și apare aici.",
+    empty: "Nu e niciun film încă. Pornește un film în Noctura pe calculator și apare aici.",
     back: "Înapoi", vlc: "Deschide în VLC", copy: "Copiază linkul", copied: "Copiat",
     cannot: "Browserul nu poate reda acest fișier (de exemplu MKV sau HEVC). Deschide-l în VLC.",
     failed: "Filmul nu poate porni acum.", seen: "Văzut", left: "min rămase",
@@ -18,7 +18,7 @@ const WORDS = {
   en: {
     name: "Name", password: "Password", enter: "Sign in", wrong: "Wrong name or password.",
     logout: "Sign out", continue: "Continue watching", all: "All movies",
-    empty: "No movies yet. Play a movie in Swell on the computer and it shows up here.",
+    empty: "No movies yet. Play a movie in Noctura on the computer and it shows up here.",
     back: "Back", vlc: "Open in VLC", copy: "Copy link", copied: "Copied",
     cannot: "This browser can't play this file (for example MKV or HEVC). Open it in VLC.",
     failed: "The movie can't start right now.", seen: "Watched", left: "min left",

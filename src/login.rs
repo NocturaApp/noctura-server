@@ -32,7 +32,7 @@ pub async fn login(Shared(state): Shared<State>, Json(login): Json<Login>) -> Re
             StatusCode::UNAUTHORIZED.into_response()
         }
         Ok(Err(error)) => {
-            eprintln!("swell-server: nu pot citi conturile: {error:#}");
+            eprintln!("noctura-server: nu pot citi conturile: {error:#}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
@@ -51,7 +51,7 @@ fn check(path: &std::path::Path, login: &Login) -> anyhow::Result<Option<String>
 pub async fn logout(Shared(state): Shared<State>, headers: HeaderMap) -> Response {
     if let (Some(token), Some(accounts)) = (cookie::token(&headers), state.accounts()) {
         if let Err(error) = accounts.end_session(&token) {
-            eprintln!("swell-server: nu pot închide sesiunea: {error:#}");
+            eprintln!("noctura-server: nu pot închide sesiunea: {error:#}");
         }
     }
     [(SET_COOKIE, cookie::clear())].into_response()
@@ -66,7 +66,7 @@ pub async fn play_key(Shared(state): Shared<State>, headers: HeaderMap) -> Respo
     match accounts.create_play_key(account.id) {
         Ok(key) => key.into_response(),
         Err(error) => {
-            eprintln!("swell-server: nu pot face cheia pentru VLC: {error:#}");
+            eprintln!("noctura-server: nu pot face cheia pentru VLC: {error:#}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
     }

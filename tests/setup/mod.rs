@@ -10,9 +10,9 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::routing::get;
 use futures::StreamExt;
 use futures::channel::mpsc::UnboundedReceiver;
-use swell_library::{Library, MediaFile, Title};
-use swell_server::{Accounts, Ask, Config, Running, start};
-use swell_torrent::Opened;
+use noctura_library::{Library, MediaFile, Title};
+use noctura_server::{Accounts, Ask, Config, Running, start};
+use noctura_torrent::Opened;
 
 pub fn prepare(data: &std::path::Path) -> Config {
     let config = Config {

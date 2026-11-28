@@ -1,8 +1,8 @@
-# Serverul de acasă al lui Swell: filmele din bibliotecă, pentru browserele din
+# Serverul de acasă al lui Noctura: filmele din bibliotecă, pentru browserele din
 # rețeaua locală (telefon, TV, alt laptop), cu conturi și parolă. Pornește din
 # aplicație (Setări → Server acasă) sau singur, fără interfață.
 [package]
-name = "swell-server"
+name = "noctura-server"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -13,9 +13,9 @@ anyhow = "1"
 argon2 = "0.5"
 # Sarea și cheile de sesiune vin din generatorul aleator al sistemului.
 password-hash = { version = "0.5", features = ["getrandom"] }
-# Același server HTTP ca în `swell-torrent`; `json` și `query` pentru API-ul paginii.
+# Același server HTTP ca în `noctura-torrent`; `json` și `query` pentru API-ul paginii.
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query"] }
-# Folderul cu datele aplicației, ca în restul lui Swell.
+# Folderul cu datele aplicației, ca în restul lui Noctura.
 dirs = "5"
 # Cererile către motorul de torrent și răspunsurile lui merg pe canale `futures`,
 # pe care GPUI le poate aștepta fără să știe de tokio.
@@ -26,15 +26,15 @@ network-interface = "2"
 # celelalte crate-uri, ca să nu compilăm reqwest de două ori.
 reqwest = { version = "0.13", default-features = false, features = ["default-tls", "socks", "stream"] }
 # Conturile stau în SQLite, ca biblioteca; fiecare cont are și biblioteca lui.
-# Parola contului, cerută în terminal fără să apară pe ecran (`swell-server add-user`).
+# Parola contului, cerută în terminal fără să apară pe ecran (`noctura-server add-user`).
 rpassword = "7"
 rusqlite = { version = "0.42", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 # Cheile de sesiune se păstrează doar ca hash SHA-256; e deja în Cargo.lock.
 sha2 = "0.10"
 serde_json = "1"
-swell-library = { path = "../library" }
-swell-torrent = { path = "../torrent" }
+noctura-library = { path = "../library" }
+noctura-torrent = { path = "../torrent" }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync"] }
 
 [dev-dependencies]

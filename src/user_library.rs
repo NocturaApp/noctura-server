@@ -1,7 +1,7 @@
-//! Biblioteca fiecărui cont: aceeași bază de date ca a aplicației (`swell-library`),
+//! Biblioteca fiecărui cont: aceeași bază de date ca a aplicației (`noctura-library`),
 //! dar într-un fișier al contului, deci cu istoricul și „unde ai rămas” separate.
 
-use swell_library::Library;
+use noctura_library::Library;
 
 use crate::accounts::Accounts;
 use crate::config::Config;

@@ -1,5 +1,5 @@
 //! Unde stă fiecare lucru al serverului: biblioteca Mac-ului (de unde vin filmele),
-//! conturile și biblioteca fiecărui cont, toate în folderul de date al lui Swell.
+//! conturile și biblioteca fiecărui cont, toate în folderul de date al lui Noctura.
 
 use std::path::PathBuf;
 
@@ -9,7 +9,7 @@ pub const PORT: u16 = 8787;
 #[derive(Clone, Debug)]
 pub struct Config {
     pub port: u16,
-    /// Folderul `Swell` din datele aplicației (pe macOS, ~/Library/Application Support/Swell).
+    /// Folderul `Noctura` din datele aplicației (pe macOS, ~/Library/Application Support/Noctura).
     pub data: PathBuf,
 }
 
@@ -18,7 +18,7 @@ impl Config {
         let data = dirs::data_dir().unwrap_or_else(std::env::temp_dir);
         Config {
             port,
-            data: data.join("Swell"),
+            data: data.join("Noctura"),
         }
     }
 

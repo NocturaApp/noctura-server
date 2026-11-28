@@ -1,4 +1,4 @@
-//! Serverul de acasă al lui Swell: calculatorul din casă servește filmele din
+//! Serverul de acasă al lui Noctura: calculatorul din casă servește filmele din
 //! bibliotecă browserelor din rețeaua locală (telefon, TV, alt laptop). Fiecare
 //! se loghează cu contul lui (parole doar ca hash argon2) și are istoricul lui.
 //! Filmul vine prin motorul de torrent al celui care a pornit serverul, cu salt

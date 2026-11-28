@@ -1,5 +1,5 @@
 //! Conturile serverului de acasă, într-un fișier SQLite separat de bibliotecă
-//! (`Swell/server/accounts.db`): numele și hash-ul parolei. Istoricul fiecărui
+//! (`Noctura/server/accounts.db`): numele și hash-ul parolei. Istoricul fiecărui
 //! cont stă în biblioteca lui (vezi `user_library.rs`), nu aici. Tot aici stau
 //! și sesiunile de login (vezi `sessions.rs`).
 

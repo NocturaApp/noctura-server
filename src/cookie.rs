@@ -5,7 +5,7 @@
 use axum::http::HeaderMap;
 use axum::http::header::COOKIE;
 
-const NAME: &str = "swell_session";
+const NAME: &str = "noctura_session";
 
 /// O lună; tot atât ține și sesiunea din `accounts.db` (vezi `sessions.rs`).
 pub const MAX_AGE: u32 = 30 * 24 * 3600;
@@ -42,7 +42,7 @@ mod tests {
     #[test]
     fn finds_our_cookie_among_others() {
         let mut headers = HeaderMap::new();
-        headers.insert(COOKIE, "a=1; swell_session=abc; b=2".parse().unwrap());
+        headers.insert(COOKIE, "a=1; noctura_session=abc; b=2".parse().unwrap());
         assert_eq!(token(&headers), Some("abc".to_string()));
         assert_eq!(token(&HeaderMap::new()), None);
     }

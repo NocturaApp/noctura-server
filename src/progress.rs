@@ -5,8 +5,8 @@
 use axum::Json;
 use axum::extract::State as Shared;
 use axum::http::{HeaderMap, StatusCode};
+use noctura_library::Library;
 use serde::Deserialize;
-use swell_library::Library;
 
 use crate::state::State;
 use crate::user_library;
@@ -35,7 +35,7 @@ pub async fn progress(
         Ok(true) => StatusCode::NO_CONTENT,
         Ok(false) => StatusCode::NOT_FOUND,
         Err(error) => {
-            eprintln!("swell-server: nu pot salva poziția: {error:#}");
+            eprintln!("noctura-server: nu pot salva poziția: {error:#}");
             StatusCode::INTERNAL_SERVER_ERROR
         }
     }

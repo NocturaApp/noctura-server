@@ -40,7 +40,7 @@ pub async fn stream(
         match forward(&state.local, &url, range, reader).await {
             Ok(response) => return response,
             Err(error) => {
-                eprintln!("swell-server: {name} nu răspunde ({error:#}); îl deschid din nou");
+                eprintln!("noctura-server: {name} nu răspunde ({error:#}); îl deschid din nou");
                 if let Some(hash) = state.live.forget(&name) {
                     ask::release(&state.asks, hash);
                 }
@@ -52,6 +52,6 @@ pub async fn stream(
 
 /// Motorul n-a putut deschide filmul (kill switch, disc plin, fără peers).
 fn unavailable(error: &anyhow::Error) -> Response {
-    eprintln!("swell-server: nu pot deschide filmul: {error:#}");
+    eprintln!("noctura-server: nu pot deschide filmul: {error:#}");
     (StatusCode::SERVICE_UNAVAILABLE, format!("{error:#}")).into_response()
 }

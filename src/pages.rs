@@ -34,7 +34,7 @@ pub async fn script(Path(name): Path<String>) -> Response {
     page(JS, text)
 }
 
-/// `no-cache`: după o versiune nouă de Swell, browserul ia imediat pagina nouă.
+/// `no-cache`: după o versiune nouă de Noctura, browserul ia imediat pagina nouă.
 fn page(kind: &'static str, text: &'static str) -> Response {
     ([(CONTENT_TYPE, kind), (CACHE_CONTROL, "no-cache")], text).into_response()
 }

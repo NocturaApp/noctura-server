@@ -1,8 +1,8 @@
 //! Filmul cerut de browser, gata de citit: dacă e deja deschis, adresa lui; altfel
 //! îl căutăm în biblioteca aplicației și cerem motorului să-l deschidă.
 
-use swell_library::Library;
-use swell_torrent::Pick;
+use noctura_library::Library;
+use noctura_torrent::Pick;
 
 use crate::ask::{self, Asks};
 use crate::live::Live;
@@ -30,7 +30,7 @@ pub async fn open_film(state: &State, info_hash: &str, file_index: i64) -> anyho
     Ok(Film::Ready(opened.url))
 }
 
-fn keep(live: &Live, asks: &Asks, key: &str, opened: &swell_torrent::Opened) {
+fn keep(live: &Live, asks: &Asks, key: &str, opened: &noctura_torrent::Opened) {
     if !live.insert(key, opened) {
         ask::release(asks, opened.info_hash.clone());
     }

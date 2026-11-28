@@ -6,8 +6,8 @@ use axum::Json;
 use axum::extract::State as Shared;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
+use noctura_library::{Known, Library};
 use serde::Serialize;
-use swell_library::{Known, Library};
 
 use crate::state::State;
 use crate::user_library;
@@ -50,7 +50,7 @@ pub async fn films(Shared(state): Shared<State>, headers: HeaderMap) -> Response
         })
         .into_response(),
         Err(error) => {
-            eprintln!("swell-server: nu pot citi lista de filme: {error:#}");
+            eprintln!("noctura-server: nu pot citi lista de filme: {error:#}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
     }
