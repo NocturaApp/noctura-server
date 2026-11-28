@@ -99,6 +99,12 @@ account stopped (**Continue watching**). On a title's page,
 editors can pick another Cinemeta title ("Not this one?") or delete a file from the
 folder; files in S3 can't be deleted from the page yet.
 
+Subtitles next to a video, named after it (`Movie (2010).ro.srt`,
+`Movie (2010).en.vtt`), play in the browser and reach Stremio with the stream.
+Old SRT files in Windows-1250 (common for Romanian) are read correctly. Editors can
+add one from a title's page with **Subtitles**; a new one replaces the old one in
+the same language.
+
 ## License
 
 [GPL-3.0-or-later](LICENSE)

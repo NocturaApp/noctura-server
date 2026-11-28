@@ -20,6 +20,7 @@ use crate::addon_login::{addon_login, addon_logout};
 use crate::addon_manifest::{MOVIES, SERIES, manifest};
 use crate::addon_meta::{meta, preview};
 use crate::addon_stream::{file, stream};
+use crate::addon_subtitles::subtitle;
 use crate::state::State;
 
 pub fn addon_routes() -> Router<State> {
@@ -32,7 +33,8 @@ pub fn addon_routes() -> Router<State> {
             .route(&format!("{prefix}/catalog/{{kind}}/{{file}}"), get(catalog))
             .route(&format!("{prefix}/meta/{{kind}}/{{file}}"), get(meta))
             .route(&format!("{prefix}/stream/{{kind}}/{{file}}"), get(stream))
-            .route(&format!("{prefix}/file/{{id}}"), get(file));
+            .route(&format!("{prefix}/file/{{id}}"), get(file))
+            .route(&format!("{prefix}/subtitle/{{id}}/{{file}}"), get(subtitle));
     }
     router.layer(from_fn(any_origin))
 }

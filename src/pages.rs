@@ -27,6 +27,7 @@ pub async fn script(Path(name): Path<String>) -> Response {
         "list.js" => include_str!("../web/list.js"),
         "episodes.js" => include_str!("../web/episodes.js"),
         "player.js" => include_str!("../web/player.js"),
+        "subtitles.js" => include_str!("../web/subtitles.js"),
         "vlc.js" => include_str!("../web/vlc.js"),
         "add_drop.js" => include_str!("../web/add_drop.js"),
         "add_pieces.js" => include_str!("../web/add_pieces.js"),

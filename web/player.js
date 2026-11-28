@@ -1,7 +1,8 @@
 // Playerul: un <video> care citește filmul de la server, cu salt oriunde (HTTP
 // Range). Pornește de unde ai rămas și salvează poziția la 10 secunde, la pauză
 // și la închiderea paginii, în istoricul contului tău. Filmele serverului (own.js)
-// au un `id` în loc de torrent, deci poziția lor merge la `/api/shelf/progress`.
+// au un `id` în loc de torrent, deci poziția lor merge la `/api/shelf/progress`,
+// iar subtitrările lor vin din subtitles.js.
 
 "use strict";
 
@@ -14,6 +15,9 @@ function play(film, file) {
   const error = make("p", { className: "error" });
   const back = make("button", { className: "quiet", textContent: t("back"), onclick: () => leave(video) });
   const vlc = make("div", { className: "row" }, [vlcButton(address)]);
+  if (!file.hash) {
+    addTracks(video, file);
+  }
   const title = film.files.length > 1 ? `${film.name} · ${episodeName(file)}` : film.name;
   video.addEventListener("loadedmetadata", () => {
     if (file.position > 0 && !file.finished) {

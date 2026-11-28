@@ -77,6 +77,9 @@ pub struct Stream {
     /// Numele fișierului și mărimea, ca omul să aleagă între 1080p și 4K.
     pub title: String,
     pub url: String,
+    /// Fișierele `.srt` și `.vtt` de lângă film (`addon_subtitles.rs`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub subtitles: Vec<crate::addon_subtitles::Subtitle>,
     #[serde(rename = "behaviorHints")]
     pub hints: Hints,
 }

@@ -1,6 +1,6 @@
 // Filmele și serialele serverului (din folder sau S3). Pagina unui titlu arată
 // fișierele lui; editorii pot alege alt titlu din Cinemeta („Nu e ăsta?”) și pot
-// șterge un fișier. Serverul verifică rolul oricum, la fiecare cerere.
+// șterge un fișier sau îi pot pune o subtitrare (subtitles.js). Serverul verifică rolul oricum, la fiecare cerere.
 
 "use strict";
 
@@ -37,7 +37,7 @@ function fileRow(title, file, note) {
     return playButton;
   }
   const remove = make("button", { className: "quiet", textContent: t("remove"), onclick: () => removeFile(title, file, note) });
-  return make("div", { className: "row" }, [playButton, remove]);
+  return make("div", { className: "row" }, [playButton, subtitleButton(file, note), remove]);
 }
 
 async function rematch(title, meta, note) {

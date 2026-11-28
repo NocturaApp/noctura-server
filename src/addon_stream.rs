@@ -11,6 +11,7 @@ use axum::response::{IntoResponse, Response};
 use crate::addon_access::access;
 use crate::addon_json::{Hints, Stream, Streams};
 use crate::addon_routes::{Wanted, json_name};
+use crate::addon_subtitles::subtitles_for;
 use crate::media_scan::Found;
 use crate::media_serve::serve;
 use crate::state::State;
@@ -27,7 +28,7 @@ pub async fn stream(
         return StatusCode::NOT_FOUND.into_response();
     };
     let catalog = state.media.shelf.get();
-    let base = format!("{}{}/file", public_base(&headers), entry.prefix());
+    let base = format!("{}{}", public_base(&headers), entry.prefix());
     let mut streams = Vec::new();
     for found in catalog.files_for(&wanted.kind, id) {
         streams.push(one_stream(found, &base));
@@ -45,7 +46,8 @@ fn one_stream(found: &Found, base: &str) -> Stream {
     Stream {
         name: "Noctura",
         title: format!("{filename}\n{gb:.1} GB"),
-        url: format!("{base}/{}", found.id),
+        url: format!("{base}/file/{}", found.id),
+        subtitles: subtitles_for(found, base),
         hints: Hints {
             not_web_ready: !filename.to_lowercase().ends_with(".mp4"),
             binge_group: format!("noctura-{}", folder.unwrap_or_default()),
