@@ -30,6 +30,9 @@ mod addon_routes;
 mod addon_stream;
 mod addon_subtitles;
 mod addon_tokens;
+mod addon_torrent;
+#[cfg(test)]
+mod addon_torrent_tests;
 mod addresses;
 mod admin_accounts;
 mod admin_change;

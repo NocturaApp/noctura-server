@@ -209,7 +209,9 @@ trackers = []                     # optional; the DHT is always on
   keeps it in `server/torrents/`. A film that changes on disk gets a new torrent.
 - A film is seeded only when the file on disk is whole. If the file doesn't match
   its torrent, the server drops it rather than download pieces over your file.
-- The title page shows **Magnet** and **.torrent** links for seeded films.
+- The title page shows **Magnet** and **.torrent** links for seeded films, and
+  Stremio gets a second stream for them (`infoHash`, with the trackers and DHT), so
+  it can also download from other peers.
 - With `[addon] public_url = "https://…"`, torrents and magnets also carry a web
   seed (BEP 19): `https://…/addon/seed/{id}/{name}`, so a client can download from
   the server over HTTPS even with no peers. The Noctura app uses it as well.

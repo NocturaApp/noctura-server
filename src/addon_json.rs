@@ -76,7 +76,17 @@ pub struct Stream {
     pub name: &'static str,
     /// Numele fișierului și mărimea, ca omul să aleagă între 1080p și 4K.
     pub title: String,
-    pub url: String,
+    /// Adresa HTTP a fișierului; lipsește la varianta BitTorrent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    /// Varianta BitTorrent a unui film seed-uit (`addon_torrent.rs`).
+    #[serde(rename = "infoHash", skip_serializing_if = "Option::is_none")]
+    pub info_hash: Option<String>,
+    #[serde(rename = "fileIdx", skip_serializing_if = "Option::is_none")]
+    pub file_idx: Option<u32>,
+    /// `tracker:…` și `dht:…`, de unde află Stremio de alți clienți.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sources: Vec<String>,
     /// Fișierele `.srt` și `.vtt` de lângă film (`addon_subtitles.rs`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub subtitles: Vec<crate::addon_subtitles::Subtitle>,
