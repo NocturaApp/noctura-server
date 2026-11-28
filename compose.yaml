@@ -1,0 +1,18 @@
+# Serverul Noctura cu Docker Compose: `docker compose up -d --build`.
+#
+# `network_mode: host` e ales intenționat (doar pe Linux): serverul vede adresa
+# adevărată a fiecărui client, deci pagina web răspunde doar în rețeaua din casă,
+# iar add-on-ul ascultă pe 127.0.0.1:8788 al calculatorului, pentru un reverse
+# proxy HTTPS. Cu porturi publicate (`ports:`), Docker ar arăta toate cererile ca
+# venind din rețeaua lui internă și filtrul de rețea n-ar mai ajuta.
+services:
+  noctura:
+    build: .
+    image: noctura-server
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./data:/data
+      - ./cache:/cache
+      # Folderul cu filme; în data/server/noctura-server.toml: folder = "/movies".
+      - ./movies:/movies

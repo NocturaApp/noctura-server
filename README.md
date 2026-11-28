@@ -29,6 +29,22 @@ can't change their own role or delete themselves, so the server always keeps one
 Each account has one of three roles: **administrator**, **editor** (adds movies
 and series) or **member** (watches). The server checks the role on every request.
 
+### With Docker (Linux)
+
+```sh
+mkdir -p data/server movies
+echo 'folder = "/movies"' > data/server/noctura-server.toml
+docker compose up -d --build
+docker compose run --rm noctura add-user alice
+```
+
+`compose.yaml` uses host networking on purpose: the server then sees each client's
+real address, so the web page (port 8787) still answers only inside the home
+network, and the add-on stays on `127.0.0.1:8788` for an HTTPS reverse proxy.
+With published ports Docker makes every request look local, so don't use `ports:`.
+The torrent engine also opens its own port for peers. `./data` keeps accounts,
+settings and the library, `./cache` the torrent downloads, `./movies` your files.
+
 ## Your own movies and series, in Stremio
 
 The server can also serve its own files, from a folder or an S3-compatible bucket
