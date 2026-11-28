@@ -11,7 +11,7 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
 
-use crate::accounts::{Account, Accounts};
+use crate::accounts::Accounts;
 use crate::cookie;
 use crate::state::State;
 
@@ -26,10 +26,7 @@ pub async fn login(Shared(state): Shared<State>, Json(login): Json<Login>) -> Re
     let path = state.config.accounts();
     let checked = tokio::task::spawn_blocking(move || check(&path, &login)).await;
     match checked {
-        Ok(Ok(Some(account))) => {
-            let token = state.sessions.create(account.id);
-            [(SET_COOKIE, cookie::set(&token))].into_response()
-        }
+        Ok(Ok(Some(token))) => [(SET_COOKIE, cookie::set(&token))].into_response(),
         Ok(Ok(None)) => {
             tokio::time::sleep(Duration::from_secs(1)).await;
             StatusCode::UNAUTHORIZED.into_response()
@@ -42,13 +39,20 @@ pub async fn login(Shared(state): Shared<State>, Json(login): Json<Login>) -> Re
     }
 }
 
-fn check(path: &std::path::Path, login: &Login) -> anyhow::Result<Option<Account>> {
-    Accounts::open(path)?.check(&login.name, &login.password)
+/// Cheia sesiunii noi, dacă numele și parola se potrivesc.
+fn check(path: &std::path::Path, login: &Login) -> anyhow::Result<Option<String>> {
+    let accounts = Accounts::open(path)?;
+    match accounts.check(&login.name, &login.password)? {
+        Some(account) => Ok(Some(accounts.create_session(account.id)?)),
+        None => Ok(None),
+    }
 }
 
 pub async fn logout(Shared(state): Shared<State>, headers: HeaderMap) -> Response {
-    if let Some(token) = cookie::token(&headers) {
-        state.sessions.end(&token);
+    if let (Some(token), Some(accounts)) = (cookie::token(&headers), state.accounts()) {
+        if let Err(error) = accounts.end_session(&token) {
+            eprintln!("swell-server: nu pot închide sesiunea: {error:#}");
+        }
     }
     [(SET_COOKIE, cookie::clear())].into_response()
 }
@@ -56,8 +60,14 @@ pub async fn logout(Shared(state): Shared<State>, headers: HeaderMap) -> Respons
 /// O cheie doar pentru filme, pentru linkul „Deschide în VLC” (VLC nu știe de
 /// cookie-uri). Cheia din cookie rămâne `HttpOnly`, nevăzută de scripturi.
 pub async fn play_key(Shared(state): Shared<State>, headers: HeaderMap) -> Response {
-    match state.user(&headers) {
-        Some(account) => state.sessions.create_play_key(account.id).into_response(),
-        None => StatusCode::UNAUTHORIZED.into_response(),
+    let (Some(account), Some(accounts)) = (state.user(&headers), state.accounts()) else {
+        return StatusCode::UNAUTHORIZED.into_response();
+    };
+    match accounts.create_play_key(account.id) {
+        Ok(key) => key.into_response(),
+        Err(error) => {
+            eprintln!("swell-server: nu pot face cheia pentru VLC: {error:#}");
+            StatusCode::INTERNAL_SERVER_ERROR.into_response()
+        }
     }
 }

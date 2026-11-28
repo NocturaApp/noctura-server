@@ -7,8 +7,8 @@ use axum::http::header::COOKIE;
 
 const NAME: &str = "swell_session";
 
-/// O lună; sesiunea oricum se pierde la repornirea serverului.
-const MAX_AGE: u32 = 30 * 24 * 3600;
+/// O lună; tot atât ține și sesiunea din `accounts.db` (vezi `sessions.rs`).
+pub const MAX_AGE: u32 = 30 * 24 * 3600;
 
 /// Cheia de sesiune din cererea browserului, dacă are una.
 pub fn token(headers: &HeaderMap) -> Option<String> {

@@ -25,6 +25,8 @@ mod routes;
 mod rules;
 mod running;
 mod sessions;
+#[cfg(test)]
+mod sessions_tests;
 mod state;
 mod stream;
 mod user_library;

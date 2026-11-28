@@ -16,7 +16,6 @@ use crate::ask::{self, Ask, Asks};
 use crate::config::Config;
 use crate::live::{IDLE, Live};
 use crate::routes::routes;
-use crate::sessions::Sessions;
 use crate::state::State;
 
 pub struct Running {
@@ -39,7 +38,6 @@ pub fn start(config: Config) -> anyhow::Result<(Running, mpsc::UnboundedReceiver
     let (asks, receiver) = mpsc::unbounded();
     let state = State {
         config,
-        sessions: Sessions::default(),
         live: Live::default(),
         asks: asks.clone(),
         local: reqwest::Client::builder().no_proxy().build()?,

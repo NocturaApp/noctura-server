@@ -1,4 +1,4 @@
-//! Ce împart toate cererile: unde sunt datele, sesiunile, filmele deschise,
+//! Ce împart toate cererile: unde sunt datele (conturi și sesiuni), filmele deschise,
 //! canalul către motor și clientul HTTP spre serverul local al motorului.
 
 use std::sync::Arc;
@@ -10,12 +10,10 @@ use crate::ask::Asks;
 use crate::config::Config;
 use crate::cookie;
 use crate::live::Live;
-use crate::sessions::Sessions;
 
 #[derive(Clone)]
 pub struct State {
     pub config: Config,
-    pub sessions: Sessions,
     pub live: Live,
     pub asks: Asks,
     /// Doar spre 127.0.0.1, deci fără proxy și fără VPN (vezi `forward.rs`).
@@ -28,7 +26,9 @@ impl State {
     /// Contul logat, din cookie. Un cont șters între timp nu mai trece.
     pub fn user(&self, headers: &HeaderMap) -> Option<Account> {
         let token = cookie::token(headers)?;
-        self.account(self.sessions.account(&token)?)
+        let accounts = self.accounts()?;
+        let id = accounts.session_account(&token).ok()??;
+        accounts.find(id).ok()?
     }
 
     /// Contul care cere filmul: din cookie sau, pentru VLC, din cheia `t` din adresă.
@@ -36,11 +36,19 @@ impl State {
         if let Some(account) = self.user(headers) {
             return Some(account);
         }
-        self.account(self.sessions.player_account(key?)?)
+        let accounts = self.accounts()?;
+        let id = accounts.player_account(key?).ok()??;
+        accounts.find(id).ok()?
     }
 
-    fn account(&self, id: i64) -> Option<Account> {
-        let accounts = Accounts::open(&self.config.accounts()).ok()?;
-        accounts.find(id).ok()?
+    /// Un fișier de conturi care nu se poate citi înseamnă „nelogat”, nu o eroare.
+    pub fn accounts(&self) -> Option<Accounts> {
+        match Accounts::open(&self.config.accounts()) {
+            Ok(accounts) => Some(accounts),
+            Err(error) => {
+                eprintln!("swell-server: nu pot citi conturile: {error:#}");
+                None
+            }
+        }
     }
 }

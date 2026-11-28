@@ -1,6 +1,7 @@
 //! Conturile serverului de acasă, într-un fișier SQLite separat de bibliotecă
 //! (`Swell/server/accounts.db`): numele și hash-ul parolei. Istoricul fiecărui
-//! cont stă în biblioteca lui (vezi `user_library.rs`), nu aici.
+//! cont stă în biblioteca lui (vezi `user_library.rs`), nu aici. Tot aici stau
+//! și sesiunile de login (vezi `sessions.rs`).
 
 use std::path::Path;
 
@@ -8,6 +9,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::password::{hash, verify};
 use crate::rules::{Refused, check};
+use crate::sessions;
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS accounts (
     id             INTEGER PRIMARY KEY,
@@ -23,7 +25,8 @@ pub struct Account {
 }
 
 pub struct Accounts {
-    conn: Connection,
+    /// Și pentru `sessions.rs`, care ține sesiunile în același fișier.
+    pub(crate) conn: Connection,
 }
 
 impl Accounts {
@@ -32,14 +35,17 @@ impl Accounts {
             std::fs::create_dir_all(folder)?;
         }
         let conn = Connection::open(path)?;
-        conn.execute_batch(SCHEMA)?;
-        Ok(Accounts { conn })
+        Accounts::with_tables(conn)
     }
 
     /// Doar în memorie, pentru teste.
     pub fn open_in_memory() -> anyhow::Result<Accounts> {
-        let conn = Connection::open_in_memory()?;
+        Accounts::with_tables(Connection::open_in_memory()?)
+    }
+
+    fn with_tables(conn: Connection) -> anyhow::Result<Accounts> {
         conn.execute_batch(SCHEMA)?;
+        conn.execute_batch(sessions::SCHEMA)?;
         Ok(Accounts { conn })
     }
 
@@ -61,7 +67,10 @@ impl Accounts {
         })
     }
 
+    /// Contul pleacă împreună cu sesiunile lui, ca nimeni să nu mai intre cu ele.
     pub fn remove(&self, id: i64) -> anyhow::Result<()> {
+        self.conn
+            .execute("DELETE FROM sessions WHERE account_id = ?1", params![id])?;
         self.conn
             .execute("DELETE FROM accounts WHERE id = ?1", params![id])?;
         Ok(())
