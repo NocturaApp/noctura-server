@@ -1942,8 +1942,7 @@ dependencies = [
 [[package]]
 name = "librqbit"
 version = "9.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4e35a06e481e854f69141928d067406397b3ad7a47bfdc095bc31325f44f5d13"
+source = "git+https://github.com/NocturaApp/noctura#656ee78bab958579252bdeab76dfc65d88cbb703"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -2484,7 +2483,7 @@ dependencies = [
 [[package]]
 name = "noctura-library"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura#9f85a4119fb39192471809c8dbef2b6c27ffa786"
+source = "git+https://github.com/NocturaApp/noctura#656ee78bab958579252bdeab76dfc65d88cbb703"
 dependencies = [
  "anyhow",
  "dirs",
@@ -2524,7 +2523,7 @@ dependencies = [
 [[package]]
 name = "noctura-torrent"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura#9f85a4119fb39192471809c8dbef2b6c27ffa786"
+source = "git+https://github.com/NocturaApp/noctura#656ee78bab958579252bdeab76dfc65d88cbb703"
 dependencies = [
  "anyhow",
  "axum",
