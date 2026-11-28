@@ -1,7 +1,8 @@
 //! Fișierul `.torrent` al unui film de pe disc. Pentru asta se citește tot
 //! fișierul (bucată cu bucată, cu SHA-1), ceea ce durează minute la un film mare,
 //! deci rezultatul se ține minte în `server/torrents/`. Numele lui vine din cale,
-//! mărime și data ultimei schimbări: un fișier schimbat primește torrent nou.
+//! mărime, data ultimei schimbări și trackere: un fișier schimbat sau alte trackere
+//! dau torrent nou (cu același infohash, dacă fișierul e același).
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +11,7 @@ use librqbit::{CreateTorrentOptions, create_torrent};
 use sha2::{Digest, Sha256};
 
 pub fn torrent_for(cache: &Path, file: &Path, trackers: &[String]) -> anyhow::Result<Vec<u8>> {
-    let saved = cache.join(format!("{}.torrent", key(file)?));
+    let saved = cache.join(format!("{}.torrent", key(file, trackers)?));
     if let Ok(bytes) = std::fs::read(&saved) {
         return Ok(bytes);
     }
@@ -20,10 +21,11 @@ pub fn torrent_for(cache: &Path, file: &Path, trackers: &[String]) -> anyhow::Re
     Ok(bytes)
 }
 
-fn key(file: &Path) -> anyhow::Result<String> {
+fn key(file: &Path, trackers: &[String]) -> anyhow::Result<String> {
     let meta = std::fs::metadata(file)?;
     let changed = meta.modified()?.duration_since(std::time::UNIX_EPOCH)?;
-    let whole = format!("{}|{}|{}", file.display(), meta.len(), changed.as_secs());
+    let (path, len, secs) = (file.display(), meta.len(), changed.as_secs());
+    let whole = format!("{path}|{len}|{secs}|{}", trackers.join(" "));
     let mut key = String::new();
     for byte in &Sha256::digest(whole.as_bytes())[..12] {
         key.push_str(&format!("{byte:02x}"));

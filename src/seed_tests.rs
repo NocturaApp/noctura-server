@@ -29,9 +29,12 @@ fn quiet() -> SessionOptions {
 fn seed_is_off_unless_asked() {
     let settings: Settings = toml::from_str("folder = \"/films\"").unwrap();
     assert!(!settings.seed.enabled);
+    assert_eq!(settings.seed.trackers, [crate::seed_settings::TRACKER]);
     let on: Settings = toml::from_str("[seed]\nenabled = true\nport = 7000").unwrap();
     assert!(on.seed.enabled);
     assert_eq!(on.seed.port, 7000);
+    let none: Settings = toml::from_str("[seed]\ntrackers = []").unwrap();
+    assert!(none.seed.trackers.is_empty());
 }
 
 #[test]

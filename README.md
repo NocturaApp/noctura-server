@@ -204,9 +204,12 @@ films you have the right to share.
 [seed]
 enabled = true
 port = 51413                      # open this port in your router; no UPnP
-trackers = []                     # optional; the DHT is always on
+trackers = ["udp://tracker.opentrackr.org:1337/announce"]   # the default
 ```
 
+- The DHT is always on. The Noctura app only uses the DHT through a VPN, so the
+  torrents also name a public tracker by default; `trackers = []` leaves only the
+  DHT.
 - The server makes a `.torrent` for each film once (it reads the whole file) and
   keeps it in `server/torrents/`. A film that changes on disk gets a new torrent.
 - A film is seeded only when the file on disk is whole. If the file doesn't match

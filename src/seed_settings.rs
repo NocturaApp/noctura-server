@@ -7,6 +7,7 @@ use serde::Deserialize;
 
 /// Portul pe care primim conexiuni de la alți clienți BitTorrent.
 pub const SEED_PORT: u16 = 51413;
+pub const TRACKER: &str = "udp://tracker.opentrackr.org:1337/announce";
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -17,8 +18,10 @@ pub struct SeedSettings {
     /// singur la router.
     #[serde(default = "seed_port")]
     pub port: u16,
-    /// Trackere anunțate în torentele făcute de server, pe lângă DHT.
-    #[serde(default)]
+    /// Trackere anunțate în torentele făcute de server, pe lângă DHT. Aplicația
+    /// Noctura nu folosește DHT fără VPN, deci fără tracker nu și-ar găsi serverul;
+    /// `trackers = []` le oprește.
+    #[serde(default = "trackers")]
     pub trackers: Vec<String>,
     /// Cât loc (GB) au filmele din S3 aduse pe disc ca să fie seed-uite
     /// (`s3_cache.rs`); 0 înseamnă că din S3 nu se seed-ează nimic.
@@ -31,7 +34,7 @@ impl Default for SeedSettings {
         SeedSettings {
             enabled: false,
             port: SEED_PORT,
-            trackers: Vec::new(),
+            trackers: trackers(),
             s3_cache_gb: 0,
         }
     }
@@ -39,4 +42,9 @@ impl Default for SeedSettings {
 
 fn seed_port() -> u16 {
     SEED_PORT
+}
+
+/// Un tracker public, deschis și vechi, ales pentru că merge de ani de zile.
+fn trackers() -> Vec<String> {
+    vec![TRACKER.to_string()]
 }
