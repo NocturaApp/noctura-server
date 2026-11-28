@@ -20,6 +20,9 @@ pub struct Shelf {
     now: Arc<RwLock<Arc<Catalog>>>,
     /// Un film publicat cere o citire nouă acum, nu peste o jumătate de oră.
     soon: Arc<tokio::sync::Notify>,
+    /// Un catalog nou trezește bucla seed-ului, ca un film publicat să intre în
+    /// seed acum, nu peste zece minute.
+    changed: Arc<tokio::sync::Notify>,
 }
 
 impl Shelf {
@@ -36,12 +39,18 @@ impl Shelf {
         self.soon.notify_one();
     }
 
+    /// Așteaptă următorul catalog; unul pus între timp nu se pierde.
+    pub async fn changed(&self) {
+        self.changed.notified().await;
+    }
+
     fn put(&self, catalog: Catalog) {
         let mut now = self
             .now
             .write()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         *now = Arc::new(catalog);
+        self.changed.notify_one();
     }
 }
 

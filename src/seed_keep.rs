@@ -1,7 +1,7 @@
-//! Bucla seed-ului: la pornire și apoi la fiecare 10 minute, filmele noi din folder
-//! intră în seed, iar cele care nu mai sunt în catalog ies. Doar ce vede add-on-ul
-//! public (titlurile fără bibliotecă): un film dintr-o bibliotecă e doar pentru
-//! anumite conturi, deci nu-l dăm întregii lumi. Filmele din S3 se seed-ează doar
+//! Bucla seed-ului: la pornire, după fiecare catalog nou și măcar la 10 minute,
+//! filmele noi din folder intră în seed, iar cele care nu mai sunt în catalog ies.
+//! Doar ce vede add-on-ul public (titlurile fără bibliotecă): un film dintr-o
+//! bibliotecă e doar pentru anumite conturi, deci nu-l dăm întregii lumi. Filmele din S3 se seed-ează doar
 //! din cache-ul local, după cele de pe disc (`s3_cache_keep.rs`).
 
 use std::sync::Arc;
@@ -47,7 +47,7 @@ pub async fn keep_seeding(state: State) {
             }
         }
         seed_from_s3(&state, &session, &catalog).await;
-        tokio::time::sleep(EVERY).await;
+        let _ = tokio::time::timeout(EVERY, state.media.shelf.changed()).await;
     }
 }
 

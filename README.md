@@ -49,6 +49,8 @@ docker compose run --rm noctura add-user alice
 real address, so the web page (port 8787) still answers only inside the home
 network, and the add-on stays on `127.0.0.1:8788` for an HTTPS reverse proxy.
 With published ports Docker makes every request look local, so don't use `ports:`.
+To only try it on a Mac or Windows (Docker Desktop has no host networking by
+default), publish the page on the laptop alone: `-p 127.0.0.1:8787:8787`.
 The torrent engine also opens its own port for peers. `./data` keeps accounts,
 settings and the library, `./cache` the torrent downloads, `./movies` your files.
 
