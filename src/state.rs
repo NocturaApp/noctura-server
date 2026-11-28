@@ -11,6 +11,7 @@ use crate::ask::Asks;
 use crate::config::Config;
 use crate::cookie;
 use crate::live::Live;
+use crate::roles::Role;
 use crate::shelf::Media;
 
 #[derive(Clone)]
@@ -42,6 +43,15 @@ impl State {
         match account.role.can_edit() {
             true => Ok(account),
             false => Err(StatusCode::FORBIDDEN),
+        }
+    }
+
+    /// Contul logat care administrează conturile. 401 fără login, 403 altfel.
+    pub fn admin(&self, headers: &HeaderMap) -> Result<Account, StatusCode> {
+        let account = self.user(headers).ok_or(StatusCode::UNAUTHORIZED)?;
+        match account.role {
+            Role::Administrator => Ok(account),
+            _ => Err(StatusCode::FORBIDDEN),
         }
     }
 

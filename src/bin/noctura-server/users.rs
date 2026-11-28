@@ -35,14 +35,12 @@ pub fn list(options: &Options) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Ultimele 100 de schimbări: publicări, potriviri schimbate, ștergeri.
-pub fn journal(options: &Options) -> anyhow::Result<()> {
-    for line in Accounts::open(&options.config.accounts())?.journal(100)? {
-        println!(
-            "{}  {}  {}  {}",
-            line.at, line.account, line.action, line.what
-        );
-    }
+/// O parolă nouă, cerută ca la `add-user`; sesiunile vechi ale contului se închid.
+pub fn set_password(options: &Options, name: &str) -> anyhow::Result<()> {
+    let accounts = Accounts::open(&options.config.accounts())?;
+    let account = find(&accounts, name)?;
+    accounts.set_password(account.id, &read_password()?)?;
+    println!("„{}” are o parolă nouă.", account.name);
     Ok(())
 }
 

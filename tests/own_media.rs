@@ -80,6 +80,19 @@ fn everyone_plays_and_only_editors_change_or_delete() {
         let part = part.header(RANGE, "bytes=0-1").send().await.unwrap();
         assert_eq!(part.status(), StatusCode::PARTIAL_CONTENT);
         assert_eq!(part.text().await.unwrap(), "un");
+        let spot = json!({ "id": sintel, "position": 30.0, "duration": 100.0 });
+        let saved = web
+            .post(format!("{base}/api/shelf/progress"))
+            .header(COOKIE, &ion);
+        let saved = saved.json(&spot).send().await.unwrap();
+        assert_eq!(saved.status(), StatusCode::NO_CONTENT);
+        let shelf = shelf_with(&web, &base, &ion, "Sintel", "tt1727587").await;
+        let title = shelf
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["name"] == "Sintel");
+        assert_eq!(title.unwrap()["files"][0]["position"], 30.0);
 
         let eva = cookie_of(&web, &base, "eva").await;
         let rematch = |cookie: &str| {
@@ -91,6 +104,13 @@ fn everyone_plays_and_only_editors_change_or_delete() {
         assert_eq!(rematch(&eva).await.unwrap().status(), StatusCode::OK);
         let shelf = shelf_with(&web, &base, &ion, "Breaking Bad", "tt0903747").await;
         let episode = file_id(&shelf, "Breaking Bad");
+        // Anul vine din titlul ales, nu din numele fișierului.
+        let show = shelf
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["name"] == "Breaking Bad");
+        assert_eq!(show.unwrap()["year"], 2008);
 
         let delete = |cookie: &str, id: &str| {
             let url = format!("{base}/api/media/{id}");

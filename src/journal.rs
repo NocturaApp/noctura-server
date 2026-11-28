@@ -3,6 +3,7 @@
 //! nu id-ul, ca rândurile să se poată citi și după ce contul a fost șters.
 
 use rusqlite::params;
+use serde::Serialize;
 
 use crate::accounts::{Account, Accounts};
 use crate::state::State;
@@ -15,7 +16,7 @@ pub const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS journal (
     what     TEXT NOT NULL
 )";
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Serialize)]
 pub struct Line {
     /// Ora locală a serverului, „2026-11-28 14:02:10”.
     pub at: String,

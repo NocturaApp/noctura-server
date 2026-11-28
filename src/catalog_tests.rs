@@ -41,6 +41,7 @@ fn matched_titles_are_found_by_imdb_id() {
                 imdb_id: "tt0000002".into(),
                 name: "The Show".into(),
                 poster: "https://example.org/show.jpg".into(),
+                year: None,
             });
         }
     }

@@ -27,6 +27,19 @@ impl Refused {
     }
 }
 
+impl Refused {
+    /// Pentru pagina web, care are textele ei în `words.js`.
+    pub fn code(&self) -> &'static str {
+        match self {
+            Refused::EmptyName => "empty-name",
+            Refused::LongName => "long-name",
+            Refused::BadName => "bad-name",
+            Refused::ShortPassword => "short-password",
+            Refused::Taken => "taken",
+        }
+    }
+}
+
 impl std::fmt::Display for Refused {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         f.write_str(self.message())

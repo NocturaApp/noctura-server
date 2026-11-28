@@ -31,7 +31,8 @@ function showTitle(title) {
 
 function fileRow(title, file, note) {
   const size = file.size >= 1e9 ? `${(file.size / 1e9).toFixed(1)} GB` : `${Math.ceil(file.size / 1e6)} MB`;
-  const playButton = make("button", { className: "quiet", onclick: () => play(title, file) }, [`${episodeName(file)} · ${size}`]);
+  const label = [episodeName(file), size, minutesLeft(file)].filter((part) => part).join(" · ");
+  const playButton = make("button", { className: "quiet", onclick: () => play(title, file) }, [label]);
   if (!canEdit()) {
     return playButton;
   }

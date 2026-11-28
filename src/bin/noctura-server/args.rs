@@ -11,6 +11,7 @@ pub const USAGE: &str = "Folosire:
                [--vpn INTERFAȚĂ [--kill-switch] | --proxy socks5://...]
   noctura-server add-user NUME [--role administrator|editor|member]
   noctura-server set-role NUME ROL
+  noctura-server set-password NUME
   noctura-server remove-user NUME
   noctura-server users
   noctura-server journal            (cine a publicat, schimbat sau șters filme)
@@ -21,6 +22,7 @@ pub enum Command {
     Serve,
     AddUser(String),
     SetRole(String, Role),
+    SetPassword(String),
     RemoveUser(String),
     Users,
     Journal,
@@ -60,6 +62,7 @@ pub fn read_args(args: Vec<String>) -> Result<Options, String> {
                 let name = value(rest.next(), &arg)?;
                 options.command = Command::SetRole(name, role(rest.next())?);
             }
+            "set-password" => options.command = Command::SetPassword(value(rest.next(), &arg)?),
             "remove-user" => options.command = Command::RemoveUser(value(rest.next(), &arg)?),
             "users" => options.command = Command::Users,
             "journal" => options.command = Command::Journal,

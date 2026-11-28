@@ -7,12 +7,13 @@
 use std::path::Path;
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
+use serde::Serialize;
 
 use crate::account_roles::{add_role_column, role_of};
 use crate::password::{hash, verify};
 use crate::roles::Role;
 use crate::rules::{Refused, check};
-use crate::{addon_tokens, journal, sessions};
+use crate::{addon_tokens, journal, own_progress, sessions};
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS accounts (
     id             INTEGER PRIMARY KEY,
@@ -21,7 +22,7 @@ const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS accounts (
     created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 )";
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Account {
     pub id: i64,
     pub name: String,
@@ -53,6 +54,7 @@ impl Accounts {
         conn.execute_batch(sessions::SCHEMA)?;
         conn.execute_batch(addon_tokens::SCHEMA)?;
         conn.execute_batch(journal::SCHEMA)?;
+        conn.execute_batch(own_progress::SCHEMA)?;
         Ok(Accounts { conn })
     }
 
@@ -81,8 +83,13 @@ impl Accounts {
         })
     }
 
-    /// Contul pleacă împreună cu sesiunile și cheia Stremio, ca nimeni să nu mai intre cu ele.
+    /// Contul pleacă împreună cu sesiunile și cheia Stremio, ca nimeni să nu mai intre
+    /// cu ele, și cu pozițiile din filmele serverului.
     pub fn remove(&self, id: i64) -> anyhow::Result<()> {
+        self.conn.execute(
+            "DELETE FROM own_progress WHERE account_id = ?1",
+            params![id],
+        )?;
         self.conn
             .execute("DELETE FROM sessions WHERE account_id = ?1", params![id])?;
         self.conn.execute(

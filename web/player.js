@@ -1,7 +1,7 @@
 // Playerul: un <video> care citește filmul de la server, cu salt oriunde (HTTP
 // Range). Pornește de unde ai rămas și salvează poziția la 10 secunde, la pauză
 // și la închiderea paginii, în istoricul contului tău. Filmele serverului (own.js)
-// au un `id` în loc de torrent; pentru ele poziția nu se ține minte încă.
+// au un `id` în loc de torrent, deci poziția lor merge la `/api/shelf/progress`.
 
 "use strict";
 
@@ -30,17 +30,16 @@ function play(film, file) {
 
 // Ține minte poziția și în lista din pagină, ca „Continuă” să fie la zi fără reîncărcare.
 function save(file, video) {
-  if (!file.hash || !(video.duration > 0) || video.currentTime <= 0) {
+  if (!(video.duration > 0) || video.currentTime <= 0) {
     return;
   }
   file.position = video.currentTime;
   file.duration = video.duration;
   file.finished = video.currentTime >= video.duration * 0.9;
-  const body = JSON.stringify({
-    hash: file.hash, index: file.index, position: video.currentTime, duration: video.duration,
-  });
+  const where = file.hash ? { hash: file.hash, index: file.index } : { id: file.id };
+  const body = JSON.stringify({ ...where, position: video.currentTime, duration: video.duration });
   // `keepalive`: cererea pleacă și când pagina tocmai se închide.
-  fetch("/api/progress", {
+  fetch(file.hash ? "/api/progress" : "/api/shelf/progress", {
     method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body,
   });
 }

@@ -9,6 +9,7 @@ use axum::middleware::from_fn;
 use axum::routing::{get, post};
 
 use crate::addon_routes::addon_routes;
+use crate::admin_routes::admin_routes;
 use crate::films::films;
 use crate::lan::only_lan;
 use crate::login::{login, logout, play_key};
@@ -33,6 +34,7 @@ pub fn routes(state: State) -> Router {
         .merge(addon_routes())
         .merge(upload_routes())
         .merge(own_routes())
+        .merge(admin_routes())
         .layer(from_fn(only_lan))
         .with_state(state)
 }

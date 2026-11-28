@@ -1,0 +1,69 @@
+// Pagina „Conturi”, doar pentru administratori: fiecare cont cu rolul lui, o
+// parolă nouă, ștergerea, un cont nou (admin_forms.js) și jurnalul schimbărilor.
+// Serverul verifică rolul la fiecare cerere; butonul din antet e doar o scurtătură.
+
+"use strict";
+
+const ROLES = ["member", "editor", "administrator"];
+
+async function showAdmin() {
+  const back = make("button", { className: "quiet", textContent: t("back"), onclick: showList });
+  const note = make("p", { className: "error" });
+  const rows = make("div", { className: "episodes" });
+  const lines = make("div", { className: "journal" });
+  show(back, make("h2", { textContent: t("accounts") }), rows, newAccountForm(note), note,
+    make("h2", { textContent: t("journal") }), lines);
+  await drawAccounts(rows, note);
+  await drawJournal(lines);
+}
+
+async function drawAccounts(rows, note) {
+  const answer = await fetch("/api/accounts");
+  if (!answer.ok) {
+    note.textContent = t(await reason(answer));
+    return;
+  }
+  const list = await answer.json();
+  rows.replaceChildren(...list.map((account) => accountRow(account, note)));
+}
+
+function accountRow(account, note) {
+  const choice = roleChoice(account.role);
+  choice.onchange = () => changeAccount(account, { role: choice.value }, note);
+  const password = make("button", { className: "quiet", textContent: t("newPassword") });
+  password.onclick = () => password.replaceWith(passwordForm(account, note));
+  const remove = make("button", { className: "quiet", textContent: t("remove"), onclick: () => removeAccount(account, note) });
+  return make("div", { className: "row" }, [make("span", { className: "who", textContent: account.name }), choice, password, remove]);
+}
+
+function roleChoice(role) {
+  const select = make("select", {}, ROLES.map((name) => make("option", { value: name, textContent: t(name) })));
+  select.value = role;
+  return select;
+}
+
+// Un refuz (de pildă „self”) redesenează pagina, ca rolul afișat să fie cel adevărat.
+async function changeAccount(account, change, note) {
+  const answer = await fetch(`/api/accounts/${account.id}`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change),
+  });
+  if (!answer.ok) {
+    const why = t(await reason(answer));
+    await showAdmin();
+    screen.querySelector(".error").textContent = why;
+    return;
+  }
+  note.textContent = t("saved");
+}
+
+async function removeAccount(account, note) {
+  if (!confirm(`${t("confirmRemoveAccount")}\n${account.name}`)) {
+    return;
+  }
+  const answer = await fetch(`/api/accounts/${account.id}`, { method: "DELETE" });
+  if (!answer.ok) {
+    note.textContent = t(await reason(answer));
+    return;
+  }
+  await showAdmin();
+}

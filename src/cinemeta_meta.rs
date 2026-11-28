@@ -33,6 +33,7 @@ impl Meta {
             imdb_id: self.id.clone(),
             name: self.name.clone(),
             poster: self.poster.clone(),
+            year: self.year(),
         }
     }
 

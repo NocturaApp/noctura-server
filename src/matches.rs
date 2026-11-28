@@ -1,12 +1,14 @@
 //! Răspunsurile Cinemeta, ținute minte în `server/matches.db`, ca o repornire să
 //! nu caute din nou toată biblioteca. Un titlu negăsit se mai încearcă după o
-//! săptămână: poate între timp a apărut în Cinemeta.
+//! săptămână: poate între timp a apărut în Cinemeta. Anul găsit (`found_year`)
+//! a venit mai târziu; fișierele mai vechi primesc coloana în `matches_year.rs`.
 
 use std::path::Path;
 
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::cinemeta::Match;
+use crate::matches_year::add_year_column;
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS matches (
     kind        TEXT NOT NULL,
@@ -39,11 +41,13 @@ impl Matches {
         }
         let conn = Connection::open(path)?;
         conn.execute_batch(SCHEMA)?;
+        add_year_column(&conn)?;
         Ok(Matches { conn })
     }
 
     pub fn get(&self, kind: &str, title: &str, year: Option<u16>) -> anyhow::Result<Known> {
-        let sql = "SELECT imdb_id, name, poster, checked_at >= unixepoch() - ?4 FROM matches
+        let sql = "SELECT imdb_id, name, poster, checked_at >= unixepoch() - ?4, found_year
+                   FROM matches
                    WHERE kind = ?1 AND title = ?2 AND year = ?3";
         let key = title.to_lowercase();
         let row = self
@@ -56,19 +60,21 @@ impl Matches {
                     let name: Option<String> = row.get(1)?;
                     let poster: Option<String> = row.get(2)?;
                     let fresh: bool = row.get(3)?;
-                    Ok((id, name, poster, fresh))
+                    let found_year: Option<u16> = row.get(4)?;
+                    Ok((id, name, poster, fresh, found_year))
                 },
             )
             .optional()?;
         let known = match row {
             None => Known::Unknown,
-            Some((Some(imdb_id), name, poster, _)) => Known::Found(Match {
+            Some((Some(imdb_id), name, poster, _, found_year)) => Known::Found(Match {
                 imdb_id,
                 name: name.unwrap_or_default(),
                 poster: poster.unwrap_or_default(),
+                year: found_year,
             }),
-            Some((None, _, _, true)) => Known::Missing,
-            Some((None, _, _, false)) => Known::Unknown,
+            Some((None, _, _, true, _)) => Known::Missing,
+            Some((None, _, _, false, _)) => Known::Unknown,
         };
         Ok(known)
     }
@@ -80,15 +86,21 @@ impl Matches {
         year: Option<u16>,
         found: Option<&Match>,
     ) -> anyhow::Result<()> {
-        let sql = "INSERT OR REPLACE INTO matches (kind, title, year, imdb_id, name, poster)
-                   VALUES (?1, ?2, ?3, ?4, ?5, ?6)";
+        let sql = "INSERT OR REPLACE INTO matches
+                   (kind, title, year, imdb_id, name, poster, found_year)
+                   VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)";
         let key = title.to_lowercase();
-        let (id, name, poster) = match found {
-            Some(found) => (Some(&found.imdb_id), Some(&found.name), Some(&found.poster)),
-            None => (None, None, None),
+        let (id, name, poster, found_year) = match found {
+            Some(found) => (
+                Some(&found.imdb_id),
+                Some(&found.name),
+                Some(&found.poster),
+                found.year,
+            ),
+            None => (None, None, None, None),
         };
-        self.conn
-            .execute(sql, params![kind, key, year.unwrap_or(0), id, name, poster])?;
+        let values = params![kind, key, year.unwrap_or(0), id, name, poster, found_year];
+        self.conn.execute(sql, values)?;
         Ok(())
     }
 }

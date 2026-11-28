@@ -10,10 +10,12 @@ It is a library crate, used by the Noctura app, plus the `noctura-server` binary
   (`roles.rs`, checked on every request with `State::editor`), the film list, the
   stream forwarded from the torrent engine (with HTTP Range), the Stremio add-on
   (`addon_*.rs`), the browser uploads (`upload_*.rs`), the server's own titles in
-  the web page (`own_*.rs`: list, play, rematch, delete) and the journal of changes
-  (`journal.rs`, in `accounts.db`).
+  the web page (`own_*.rs`: list, play, progress, rematch, delete), the Accounts page
+  for administrators (`admin_*.rs`, checked with `State::admin`) and the journal of
+  changes (`journal.rs`, in `accounts.db`).
 - `src/bin/noctura-server/` — the command line: `serve`, `add-user [--role]`,
-  `set-role`, `remove-user`, `users`, `journal`, `addon-link`, `addon-revoke`.
+  `set-role`, `set-password`, `remove-user`, `users`, `journal`, `addon-link`,
+  `addon-revoke`.
 - `web/` — the browser page (plain HTML, CSS and JS, built into the binary with `include_str!`).
   Its text is in `web/words.js`, in Romanian and English.
 - `noctura-library` and `noctura-torrent` come from

@@ -9,11 +9,13 @@ use crate::own_delete::delete_file;
 use crate::own_list::shelf;
 use crate::own_play::play_file;
 use crate::own_rematch::rematch;
+use crate::own_save::save_progress;
 use crate::state::State;
 
 pub fn own_routes() -> Router<State> {
     Router::new()
         .route("/api/shelf", get(shelf))
+        .route("/api/shelf/progress", post(save_progress))
         .route("/api/media/{id}", get(play_file).delete(delete_file))
         .route("/api/titles/{kind}/{id}/match", post(rematch))
 }

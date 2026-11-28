@@ -26,9 +26,10 @@ function showList() {
   show(...parts);
 }
 
+// Din aplicație și de pe server, la un loc.
 function startedFiles() {
   const found = [];
-  for (const film of films) {
+  for (const film of [...films, ...own]) {
     for (const file of film.files) {
       if (file.position > 0 && !file.finished) {
         found.push([film, file]);

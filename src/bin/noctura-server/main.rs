@@ -6,6 +6,7 @@
 //!                  [--vpn INTERFAȚĂ [--kill-switch] | --proxy socks5://...]
 //!     noctura-server add-user NUME [--role ROL]  (parola se cere în terminal sau vine pe stdin)
 //!     noctura-server set-role NUME ROL  (administrator, editor sau member)
+//!     noctura-server set-password NUME
 //!     noctura-server remove-user NUME
 //!     noctura-server users
 //!     noctura-server journal         (ultimele schimbări din bibliotecă)
@@ -14,6 +15,7 @@
 
 mod addon;
 mod args;
+mod journal;
 mod serve;
 mod users;
 
@@ -35,7 +37,8 @@ fn main() {
         Command::SetRole(name, role) => users::set_role(&options, name, *role),
         Command::RemoveUser(name) => users::remove(&options, name),
         Command::Users => users::list(&options),
-        Command::Journal => users::journal(&options),
+        Command::Journal => journal::journal(&options),
+        Command::SetPassword(name) => users::set_password(&options, name),
         Command::AddonLink(name) => addon::link(&options, name),
         Command::AddonRevoke(name) => addon::revoke(&options, name),
     };

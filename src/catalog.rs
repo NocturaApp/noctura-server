@@ -77,6 +77,8 @@ impl Shown {
         self.id = found.imdb_id;
         self.name = found.name;
         self.poster = found.poster;
+        // Rămâne anul din numele fișierului dacă Cinemeta nu-l spune.
+        self.year = found.year.or(self.year);
     }
 }
 

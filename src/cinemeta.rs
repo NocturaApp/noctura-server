@@ -12,6 +12,8 @@ pub struct Match {
     pub imdb_id: String,
     pub name: String,
     pub poster: String,
+    /// Anul din Cinemeta: un titlu ales de mână poate fi din alt an decât fișierul.
+    pub year: Option<u16>,
 }
 
 #[derive(Deserialize)]

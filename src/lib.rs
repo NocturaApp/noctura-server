@@ -13,6 +13,7 @@
 //! noi din pagina „Adaugă” (`upload_routes.rs`), direct în folderul serverului,
 //! și le schimbă sau le șterg din pagina web (`own_routes.rs`), cu jurnal (`journal.rs`).
 
+mod account_password;
 mod account_roles;
 #[cfg(test)]
 mod account_roles_tests;
@@ -29,6 +30,9 @@ mod addon_routes;
 mod addon_stream;
 mod addon_tokens;
 mod addresses;
+mod admin_accounts;
+mod admin_change;
+mod admin_routes;
 mod ask;
 mod catalog;
 mod catalog_find;
@@ -46,6 +50,7 @@ mod lan;
 mod live;
 mod login;
 mod matches;
+mod matches_year;
 mod media_name;
 #[cfg(test)]
 mod media_name_tests;
@@ -55,8 +60,10 @@ mod open_film;
 mod own_delete;
 mod own_list;
 mod own_play;
+mod own_progress;
 mod own_rematch;
 mod own_routes;
+mod own_save;
 mod pages;
 mod password;
 mod progress;

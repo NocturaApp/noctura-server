@@ -47,6 +47,10 @@ async function loadFilms() {
   add.textContent = t("add");
   add.onclick = showAdd;
   add.hidden = !canEdit();
+  const accounts = document.getElementById("accounts");
+  accounts.textContent = t("accounts");
+  accounts.onclick = showAdmin;
+  accounts.hidden = role !== "administrator";
   showList();
 }
 
