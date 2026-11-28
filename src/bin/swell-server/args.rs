@@ -1,0 +1,63 @@
+//! Argumentele din linia de comandă, citite de mână: puține și simple, fără
+//! o bibliotecă întreagă pentru ele.
+
+use std::path::PathBuf;
+
+use swell_server::{Config, PORT};
+use swell_torrent::{Network, Route, cache_folder};
+
+pub const USAGE: &str = "Folosire:
+  swell-server [--port 8787] [--data DIR] [--cache DIR]
+               [--vpn INTERFAȚĂ [--kill-switch] | --proxy socks5://...]
+  swell-server add-user NUME
+  swell-server remove-user NUME
+  swell-server users";
+
+pub enum Command {
+    Serve,
+    AddUser(String),
+    RemoveUser(String),
+    Users,
+}
+
+pub struct Options {
+    pub command: Command,
+    pub config: Config,
+    pub cache: PathBuf,
+    pub network: Network,
+}
+
+pub fn read_args(args: Vec<String>) -> Result<Options, String> {
+    let mut options = Options {
+        command: Command::Serve,
+        config: Config::new(PORT),
+        cache: cache_folder(),
+        network: Network::direct(),
+    };
+    let mut rest = args.into_iter();
+    while let Some(arg) = rest.next() {
+        match arg.as_str() {
+            "--port" => options.config.port = number(rest.next())?,
+            "--data" => options.config.data = PathBuf::from(value(rest.next(), &arg)?),
+            "--cache" => options.cache = PathBuf::from(value(rest.next(), &arg)?),
+            "--vpn" => options.network.route = Route::Interface(value(rest.next(), &arg)?),
+            "--proxy" => options.network.route = Route::Socks5(value(rest.next(), &arg)?),
+            "--kill-switch" => options.network.kill_switch = true,
+            "add-user" => options.command = Command::AddUser(value(rest.next(), &arg)?),
+            "remove-user" => options.command = Command::RemoveUser(value(rest.next(), &arg)?),
+            "users" => options.command = Command::Users,
+            _ => return Err(format!("nu știu ce înseamnă „{arg}”")),
+        }
+    }
+    Ok(options)
+}
+
+fn value(next: Option<String>, name: &str) -> Result<String, String> {
+    next.ok_or_else(|| format!("lipsește valoarea după {name}"))
+}
+
+fn number(next: Option<String>) -> Result<u16, String> {
+    let text = value(next, "--port")?;
+    text.parse()
+        .map_err(|_| format!("„{text}” nu e un port bun"))
+}

@@ -1,0 +1,29 @@
+//! Adresele serverului. Totul trece întâi prin `only_lan`: din afara rețelei din
+//! casă nu răspunde nimic, nici măcar pagina de login.
+
+use axum::Router;
+use axum::middleware::from_fn;
+use axum::routing::{get, post};
+
+use crate::films::films;
+use crate::lan::only_lan;
+use crate::login::{login, logout, play_key};
+use crate::pages::{index, script, style};
+use crate::progress::progress;
+use crate::state::State;
+use crate::stream::stream;
+
+pub fn routes(state: State) -> Router {
+    Router::new()
+        .route("/", get(index))
+        .route("/js/{name}", get(script))
+        .route("/style.css", get(style))
+        .route("/api/login", post(login))
+        .route("/api/logout", post(logout))
+        .route("/api/play-key", post(play_key))
+        .route("/api/films", get(films))
+        .route("/api/progress", post(progress))
+        .route("/stream/{info_hash}/{file_index}", get(stream))
+        .layer(from_fn(only_lan))
+        .with_state(state)
+}

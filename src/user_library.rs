@@ -1,0 +1,26 @@
+//! Biblioteca fiecărui cont: aceeași bază de date ca a aplicației (`swell-library`),
+//! dar într-un fișier al contului, deci cu istoricul și „unde ai rămas” separate.
+
+use swell_library::Library;
+
+use crate::accounts::Accounts;
+use crate::config::Config;
+
+pub fn open(config: &Config, account_id: i64) -> anyhow::Result<Library> {
+    Library::open(&config.user_library(account_id))
+}
+
+/// Șterge contul cu tot cu biblioteca lui (și fișierele WAL ale SQLite).
+pub fn remove_account(config: &Config, account_id: i64) -> anyhow::Result<()> {
+    Accounts::open(&config.accounts())?.remove(account_id)?;
+    let path = config.user_library(account_id);
+    for suffix in ["", "-wal", "-shm"] {
+        let file = format!("{}{suffix}", path.display());
+        match std::fs::remove_file(&file) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.into()),
+        }
+    }
+    Ok(())
+}

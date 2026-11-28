@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Pagina serverului de acasă Swell. Fără date în ea: scriptul cere lista de
+     filme de la server și arată login-ul dacă nu ești logat. -->
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Swell</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <span class="logo">Swell</span>
+    <span id="who"></span>
+    <button id="logout" class="quiet" hidden></button>
+  </header>
+  <main id="screen"></main>
+  <script src="/js/words.js"></script>
+  <script src="/js/login.js"></script>
+  <script src="/js/list.js"></script>
+  <script src="/js/episodes.js"></script>
+  <script src="/js/player.js"></script>
+  <script src="/js/vlc.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

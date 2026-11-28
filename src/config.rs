@@ -1,0 +1,40 @@
+//! Unde stă fiecare lucru al serverului: biblioteca Mac-ului (de unde vin filmele),
+//! conturile și biblioteca fiecărui cont, toate în folderul de date al lui Swell.
+
+use std::path::PathBuf;
+
+/// Portul ales dacă omul nu spune altul.
+pub const PORT: u16 = 8787;
+
+#[derive(Clone, Debug)]
+pub struct Config {
+    pub port: u16,
+    /// Folderul `Swell` din datele aplicației (pe macOS, ~/Library/Application Support/Swell).
+    pub data: PathBuf,
+}
+
+impl Config {
+    pub fn new(port: u16) -> Config {
+        let data = dirs::data_dir().unwrap_or_else(std::env::temp_dir);
+        Config {
+            port,
+            data: data.join("Swell"),
+        }
+    }
+
+    /// Biblioteca aplicației: titlurile văzute pe acest calculator sunt lista de filme.
+    pub fn library(&self) -> PathBuf {
+        self.data.join("library.db")
+    }
+
+    pub fn accounts(&self) -> PathBuf {
+        self.data.join("server").join("accounts.db")
+    }
+
+    /// Biblioteca unui cont: istoricul și „unde ai rămas” doar ale lui. După id,
+    /// nu după nume, ca un nume cu diacritice să nu încurce numele fișierului.
+    pub fn user_library(&self, account_id: i64) -> PathBuf {
+        let name = format!("{account_id}.db");
+        self.data.join("server").join("users").join(name)
+    }
+}

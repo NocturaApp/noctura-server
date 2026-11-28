@@ -1,0 +1,43 @@
+# Serverul de acasă al lui Swell: filmele din bibliotecă, pentru browserele din
+# rețeaua locală (telefon, TV, alt laptop), cu conturi și parolă. Pornește din
+# aplicație (Setări → Server acasă) sau singur, fără interfață.
+[package]
+name = "swell-server"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+# Parolele se păstrează doar ca hash argon2, cu sare aleatoare pentru fiecare.
+argon2 = "0.5"
+# Sarea și cheile de sesiune vin din generatorul aleator al sistemului.
+password-hash = { version = "0.5", features = ["getrandom"] }
+# Același server HTTP ca în `swell-torrent`; `json` și `query` pentru API-ul paginii.
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query"] }
+# Folderul cu datele aplicației, ca în restul lui Swell.
+dirs = "5"
+# Cererile către motorul de torrent și răspunsurile lui merg pe canale `futures`,
+# pe care GPUI le poate aștepta fără să știe de tokio.
+futures = "0.3"
+# Adresele din rețeaua locală, de arătat în Setări; e deja în Cargo.lock prin librqbit.
+network-interface = "2"
+# Octeții filmului vin de la serverul local al motorului; aceleași opțiuni ca în
+# celelalte crate-uri, ca să nu compilăm reqwest de două ori.
+reqwest = { version = "0.13", default-features = false, features = ["default-tls", "socks", "stream"] }
+# Conturile stau în SQLite, ca biblioteca; fiecare cont are și biblioteca lui.
+# Parola contului, cerută în terminal fără să apară pe ecran (`swell-server add-user`).
+rpassword = "7"
+rusqlite = { version = "0.42", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+swell-library = { path = "../library" }
+swell-torrent = { path = "../torrent" }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync"] }
+
+[dev-dependencies]
+# Folderul de date al testelor, șters la final.
+tempfile = "3"
+# Testul HTTP: un runtime pentru test și cererile cu JSON, ca un browser.
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
