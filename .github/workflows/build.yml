@@ -1,0 +1,85 @@
+# Builds the noctura-server program for Linux (x64 and ARM, e.g. a Raspberry Pi),
+# macOS and Windows, so a home server doesn't need Rust. Every push to main leaves
+# the archives as workflow artifacts; a tag like v0.1.0 also publishes them as a
+# GitHub release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  unix:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-24.04, name: noctura-server-linux-x64 }
+          - { os: ubuntu-24.04-arm, name: noctura-server-linux-arm64 }
+          - { os: macos-15, name: noctura-server-macos-arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install OpenSSL headers
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev
+      - name: Build
+        run: cargo build --release --locked --bin noctura-server
+      - name: Package
+        run: |
+          mkdir -p pkg/${{ matrix.name }}
+          cp target/release/noctura-server LICENSE README.md pkg/${{ matrix.name }}/
+          tar -czf ${{ matrix.name }}.tar.gz -C pkg ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}.tar.gz
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release --locked --bin noctura-server
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory pkg\noctura-server-windows-x64 | Out-Null
+          Copy-Item target\release\noctura-server.exe, LICENSE, README.md pkg\noctura-server-windows-x64\
+          Compress-Archive -Path pkg\noctura-server-windows-x64 -DestinationPath noctura-server-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noctura-server-windows-x64
+          path: noctura-server-windows-x64.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [unix, windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes \
+            noctura-server-linux-x64.tar.gz noctura-server-linux-arm64.tar.gz \
+            noctura-server-macos-arm64.tar.gz noctura-server-windows-x64.zip
