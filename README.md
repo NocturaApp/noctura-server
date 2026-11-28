@@ -9,11 +9,22 @@ stays on.
 
 ## Run it on its own
 
+Download the program for your system from the
+[latest release](https://github.com/NocturaApp/noctura-server/releases/latest): Linux
+(x64, or ARM like a Raspberry Pi), macOS (Apple silicon) or Windows. Unpack it and start it:
+
 ```sh
-cargo run --release -- add-user alice     # asks for a password; the first account is the administrator
-cargo run --release -- add-user bob --role editor
-cargo run --release -- --port 8787
+tar -xzf noctura-server-linux-x64.tar.gz
+cd noctura-server-linux-x64
+./noctura-server add-user alice     # asks for a password; the first account is the administrator
+./noctura-server add-user bob --role editor
+./noctura-server --port 8787
 ```
+
+On Windows it's `noctura-server.exe`. The Mac program isn't signed, so macOS blocks
+it the first time; run `xattr -d com.apple.quarantine noctura-server` once. On Linux
+it needs OpenSSL 3 (Debian 12, Ubuntu 22.04 or newer). To build it from source
+instead, use `cargo run --release --` in place of `./noctura-server`.
 
 Then open `http://<this computer's address>:8787` on another device.
 
