@@ -1,0 +1,36 @@
+# Notes for coding agents
+
+Noctura Server serves the Noctura library to browsers on the home network, with
+accounts (argon2 password hashes, SHA-256 session keys) and one history per account.
+It is a library crate, used by the Noctura app, plus the `noctura-server` binary.
+
+## Layout
+
+- `src/` — the server: routes, login and sessions, accounts, the film list and the
+  stream forwarded from the torrent engine (with HTTP Range).
+- `src/bin/noctura-server/` — the command line: `serve`, `add-user`, `remove-user`, `users`.
+- `web/` — the browser page (plain HTML, CSS and JS, built into the binary with `include_str!`).
+  Its text is in `web/words.js`, in Romanian and English.
+- `noctura-library` and `noctura-torrent` come from
+  [NocturaApp/noctura](https://github.com/NocturaApp/noctura) through git. When you
+  change them together with the server, work in the app repo with a
+  `[patch."https://github.com/NocturaApp/noctura-server"]` entry pointing here.
+
+## Commands
+
+```sh
+cargo test
+cargo fmt
+cargo run -- --port 8787
+```
+
+After a change here, the app picks it up with `cargo update -p noctura-server`.
+
+## Code style (keep it simple)
+
+- Code a person can read top to bottom. Small files and functions (about 50 lines).
+- Every file starts with a short `//!` header: what it does and why.
+- Plain loops and `match` instead of long iterator chains. No macros, generics,
+  lifetimes or `dyn` unless they are really needed.
+- Comments explain why, not what. Comments are written in Romanian.
+- The server must never answer requests from outside the local network (`lan.rs`).
