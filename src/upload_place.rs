@@ -1,5 +1,5 @@
 //! Unde stau filmele cât timp se încarcă din pagina „Adaugă”: în folderul
-//! serverului, sub `.noctura-uploads/{id}/`. Folderul e ascuns, deci catalogul nu
+//! serverului (sau al datelor, `upload_folder`), sub `.noctura-uploads/{id}/`. Folderul e ascuns, deci catalogul nu
 //! le vede până la „Publică”, care le mută lângă celelalte (pe același disc, deci
 //! imediat). Fiecare încărcare are `ticket.json` (calea și mărimea) și `file`.
 
@@ -40,13 +40,18 @@ impl Upload {
     }
 }
 
-/// Folderul serverului (`folder` din `noctura-server.toml`); fără el, 409.
 /// Motivul refuzului e un cuvânt, tradus în pagină (`web/words.js`).
 pub type Refusal = (StatusCode, &'static str);
 
+/// Folderul serverului (`folder` din `noctura-server.toml`) sau, pe un server doar
+/// cu S3, `server/uploads` din folderul de date (filmul urcă apoi în bucket,
+/// `upload_send.rs`). Fără niciunul, 409.
 pub fn upload_folder(state: &State) -> Result<PathBuf, Refusal> {
-    match &state.media.settings.folder {
-        Some(folder) => Ok(folder.clone()),
+    if let Some(folder) = &state.media.settings.folder {
+        return Ok(folder.clone());
+    }
+    match &state.media.s3 {
+        Some(_) => Ok(state.config.data.join("server").join("uploads")),
         None => Err((StatusCode::CONFLICT, "no-folder")),
     }
 }

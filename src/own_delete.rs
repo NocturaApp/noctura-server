@@ -1,6 +1,6 @@
 //! `DELETE /api/media/{id}`: un editor șterge un fișier de pe discul serverului.
-//! Folderele rămase goale pleacă și ele, până la folderul serverului. Bucketul S3
-//! e deocamdată doar de citit: acolo nu ștergem nimic.
+//! Folderele rămase goale pleacă și ele, până la folderul serverului. Un fișier
+//! din bucketul S3 se șterge din bucket (`s3_write.rs`).
 
 use std::path::Path as FilePath;
 
@@ -24,11 +24,13 @@ pub async fn delete_file(
     let Some(found) = catalog.file(&id) else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    let (Place::Disk(file), Some(folder)) = (&found.place, &state.media.settings.folder) else {
-        return (StatusCode::CONFLICT, "s3-read-only").into_response();
+    let removed = match (&found.place, &state.media.settings.folder, &state.media.s3) {
+        (Place::Disk(file), Some(folder), _) => remove(folder, file).map_err(anyhow::Error::from),
+        (Place::S3(key), _, Some(s3)) => s3.delete(&state.media.client, key).await,
+        _ => return StatusCode::NOT_FOUND.into_response(),
     };
-    if let Err(error) = remove(folder, file) {
-        eprintln!("noctura-server: nu pot șterge {}: {error}", file.display());
+    if let Err(error) = removed {
+        eprintln!("noctura-server: nu pot șterge {}: {error:#}", found.path);
         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
     }
     state.note(&account, "delete", &found.path);

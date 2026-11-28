@@ -96,8 +96,12 @@ before **Publish**, which files it as `Title (Year)/Title (Year).mkv` or
 The server's own movies and series show up for every account under **On this
 server** on the home page, and play in the browser (or in VLC), resuming where each
 account stopped (**Continue watching**). On a title's page,
-editors can pick another Cinemeta title ("Not this one?") or delete a file from the
-folder; files in S3 can't be deleted from the page yet.
+editors can pick another Cinemeta title ("Not this one?") or delete a file, from the
+folder or from the bucket.
+
+A server with a bucket and no `folder` publishes into the bucket: the upload waits
+in `server/uploads` in the data folder, then goes up in 64 MB parts (multipart), so
+large movies work too. With both, uploads go to the folder.
 
 Subtitles next to a video, named after it (`Movie (2010).ro.srt`,
 `Movie (2010).en.vtt`), play in the browser and reach Stremio with the stream.

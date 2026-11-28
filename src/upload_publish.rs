@@ -1,6 +1,7 @@
 //! `POST /api/uploads/{id}/publish`: „Publică”. Abia acum filmul intră în
 //! catalog. Cu un id IMDb ales, numele, anul și posterul le ia serverul din
-//! Cinemeta; fără, rămân titlul și anul scrise în pagină.
+//! Cinemeta; fără, rămân titlul și anul scrise în pagină. Filmul merge în folderul
+//! serverului sau, dacă serverul are doar S3, în bucket.
 
 use axum::Json;
 use axum::extract::{Path, State as Shared};
@@ -15,6 +16,7 @@ use crate::state::State;
 use crate::upload_move::{Moved, move_in};
 use crate::upload_names::{destination, extension};
 use crate::upload_place::{Refusal, find_upload, upload_folder};
+use crate::upload_send::send_in;
 
 #[derive(Deserialize)]
 pub struct Chosen {
@@ -61,15 +63,19 @@ pub async fn publish(
         None => (chosen.title.trim().to_string(), chosen.year),
     };
     let relative = destination(&title, year, episode, &extension(&upload.ticket.path));
-    let matches = &state.media.matches;
-    match move_in(
-        matches,
-        &folder,
-        &upload,
-        &relative,
-        &chosen.kind,
-        found.as_ref(),
-    ) {
+    let kind = chosen.kind.as_str();
+    let moved = match (&state.media.settings.folder, &state.media.s3) {
+        (None, Some(s3)) => send_in(&state, s3, &upload, &relative, kind, found.as_ref()).await,
+        _ => move_in(
+            &state.media.matches,
+            &folder,
+            &upload,
+            &relative,
+            kind,
+            found.as_ref(),
+        ),
+    };
+    match moved {
         Ok(Moved::Done) => {
             state.note(&account, "publish", &relative);
             state.media.shelf.wake();

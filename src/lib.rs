@@ -81,6 +81,7 @@ mod rules;
 mod running;
 mod s3;
 mod s3_relay;
+mod s3_write;
 mod sessions;
 #[cfg(test)]
 mod sessions_tests;
@@ -103,6 +104,7 @@ mod upload_preview;
 mod upload_publish;
 mod upload_routes;
 mod upload_search;
+mod upload_send;
 mod upload_start;
 mod user_library;
 mod watch;

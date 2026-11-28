@@ -35,7 +35,7 @@ const WORDS = {
     // Filmele serverului (own.js).
     own: "Pe acest server", remove: "Șterge",
     confirmRemove: "Ștergi definitiv fișierul de pe server? Nu se mai poate recupera.",
-    "s3-read-only": "Fișierele din S3 nu se pot schimba de aici deocamdată.",
+    "s3-read-only": "Subtitrările pentru fișierele din S3 nu se pot pune de aici deocamdată.",
     addSubtitle: "Subtitrare", subtitleLang: "În ce limbă e subtitrarea? (ro, en, fr…)",
     subtitleAdded: "Subtitrarea e pe server. Apare când pornești filmul.",
     "bad-lang": "Limba se scrie din 2–3 litere (ro, en…).", "not-subtitle": "Fișierul nu e o subtitrare SRT sau VTT.",
@@ -87,7 +87,7 @@ const WORDS = {
     notDone: "That didn't work. Try again.",
     own: "On this server", remove: "Delete",
     confirmRemove: "Delete this file from the server for good? It can't be recovered.",
-    "s3-read-only": "Files in S3 can't be changed from here yet.",
+    "s3-read-only": "Subtitles for files in S3 can't be added from here yet.",
     addSubtitle: "Subtitles", subtitleLang: "Which language are the subtitles in? (en, ro, fr…)",
     subtitleAdded: "The subtitles are on the server. They show up when you play the movie.",
     "bad-lang": "Write the language in 2–3 letters (en, ro…).", "not-subtitle": "This file isn't SRT or VTT subtitles.",

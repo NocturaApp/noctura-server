@@ -1,7 +1,8 @@
 //! Bucketul S3 (AWS, R2, B2, MinIO): lista filmelor și adrese pre-semnate pentru
 //! citire. `rusty-s3` doar semnează adresele; cererile le face `reqwest`. Cheile
 //! nu pleacă niciodată de pe server. În modul public clientul primește o adresă
-//! care expiră; în modul privat nici atât (vezi `s3_relay.rs`).
+//! care expiră; în modul privat nici atât (vezi `s3_relay.rs`). Scrierea e în
+//! `s3_write.rs`.
 
 use std::time::Duration;
 
@@ -16,9 +17,9 @@ pub const PLAY_FOR: Duration = Duration::from_secs(6 * 3600);
 
 #[derive(Clone)]
 pub struct S3 {
-    bucket: Bucket,
-    credentials: Credentials,
-    prefix: String,
+    pub(crate) bucket: Bucket,
+    pub(crate) credentials: Credentials,
+    pub(crate) prefix: String,
 }
 
 impl S3 {
