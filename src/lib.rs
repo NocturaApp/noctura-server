@@ -12,8 +12,10 @@
 mod accounts;
 #[cfg(test)]
 mod accounts_tests;
+mod addon_access;
 mod addon_json;
 mod addon_listen;
+mod addon_login;
 mod addon_manifest;
 mod addon_meta;
 mod addon_routes;
@@ -47,6 +49,7 @@ mod routes;
 mod rules;
 mod running;
 mod s3;
+mod s3_relay;
 mod sessions;
 #[cfg(test)]
 mod sessions_tests;
@@ -63,5 +66,5 @@ pub use ask::Ask;
 pub use config::{Config, PORT};
 pub use rules::Refused;
 pub use running::{Running, start};
-pub use settings::{ADDON_PORT, Settings};
+pub use settings::{ADDON_PORT, Mode, Settings};
 pub use user_library::remove_account;

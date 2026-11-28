@@ -1,27 +1,24 @@
 //! Add-on-ul Stremio, prin HTTP, ca Stremio: un folder cu un film și un episod,
 //! un Cinemeta fals care recunoaște filmul, apoi manifestul, catalogul, pagina
 //! serialului, variantele de redare și fișierul cu `Range`, pe portul add-on-ului.
-//! Fără cheie, sau cu cheia revocată, nu se vede nimic.
+//! Modul privat, implicit: fără cheie, sau cu cheia revocată, nu se vede nimic.
 
-use std::net::Ipv4Addr;
-use std::path::Path;
+mod addon_setup;
+
 use std::time::Duration;
 
-use axum::Json;
-use axum::Router;
-use axum::extract::Path as UrlPath;
+use addon_setup::{add_account, fake_cinemeta, json_of, prepare};
 use axum::http::StatusCode;
 use axum::http::header::RANGE;
-use axum::routing::get;
-use noctura_server::{Accounts, Config, start};
-use serde_json::{Value, json};
+use noctura_server::{Accounts, start};
+use serde_json::Value;
 
 #[test]
 fn stremio_lists_and_plays_the_server_films() {
     let data = tempfile::tempdir().unwrap();
     let runtime = tokio::runtime::Runtime::new().unwrap();
     let cinemeta = runtime.block_on(fake_cinemeta());
-    let config = prepare(data.path(), &cinemeta);
+    let config = prepare(data.path(), &cinemeta, "");
     let token = add_account(&config);
     let (running, _asks) = start(config.clone()).unwrap();
     let base = format!("http://127.0.0.1:{}/addon", running.addon_port.unwrap());
@@ -94,53 +91,4 @@ async fn wait_for_poster(url: &str) -> Value {
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
     panic!("filmul n-a primit id-ul IMDb");
-}
-
-async fn json_of(url: &str) -> Value {
-    let answer = reqwest::get(url).await.unwrap();
-    assert_eq!(answer.status(), StatusCode::OK, "{url}");
-    answer.json().await.unwrap()
-}
-
-fn prepare(data: &Path, cinemeta: &str) -> Config {
-    let films = data.join("films");
-    std::fs::create_dir_all(films.join("Show")).unwrap();
-    std::fs::write(films.join("Sintel.2010.1080p.mp4"), "un film").unwrap();
-    std::fs::write(films.join("Show/Show.S01E02.mkv"), "episodul doi").unwrap();
-    let settings = format!(
-        "folder = {:?}\n[addon]\nport = 0\ncinemeta = {cinemeta:?}\n",
-        films.display().to_string()
-    );
-    std::fs::create_dir_all(data.join("server")).unwrap();
-    std::fs::write(data.join("server/noctura-server.toml"), settings).unwrap();
-    Config {
-        port: 0,
-        data: data.to_path_buf(),
-    }
-}
-
-fn add_account(config: &Config) -> String {
-    let accounts = Accounts::open(&config.accounts()).unwrap();
-    let ana = accounts.add("Ana", "parola-ana").unwrap();
-    accounts.new_addon_token(ana.id).unwrap()
-}
-
-/// Cinemeta știe doar de „Sintel”; serialul rămâne cu id-ul `noctura:`.
-async fn fake_cinemeta() -> String {
-    let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
-        .await
-        .unwrap();
-    let url = format!("http://{}", listener.local_addr().unwrap());
-    let app = Router::new().route("/catalog/{kind}/top/{search}", get(search));
-    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-    url
-}
-
-async fn search(UrlPath((kind, _search)): UrlPath<(String, String)>) -> Json<Value> {
-    let sintel = json!({"id": "tt1727587", "name": "Sintel", "releaseInfo": "2010",
-        "poster": "https://example.org/sintel.jpg"});
-    match kind.as_str() {
-        "movie" => Json(json!({ "metas": [sintel] })),
-        _ => Json(json!({ "metas": [] })),
-    }
 }

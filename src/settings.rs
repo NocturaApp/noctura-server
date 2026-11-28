@@ -1,7 +1,7 @@
 //! Fișierul de configurare al serverului, `server/noctura-server.toml` din folderul
 //! de date: unde stau filmele și serialele (un folder, un bucket S3 sau amândouă)
-//! și portul add-on-ului Stremio. Cheile S3 stau doar aici, pe server: la clienți
-//! ajung doar adrese pre-semnate, care expiră. Fără fișier, serverul e ca înainte.
+//! și add-on-ul Stremio: public (fără cont) sau privat (doar cu autentificare).
+//! Cheile S3 stau doar aici, pe server. Fără fișier, serverul e ca înainte.
 
 use std::path::{Path, PathBuf};
 
@@ -34,9 +34,26 @@ pub struct S3Settings {
     pub secret_key: String,
 }
 
+/// Cine vede filmele serverului.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Mode {
+    /// Oricine are linkul: `/addon/manifest.json`, pentru Stremio și Noctura.
+    Public,
+    /// Doar cu autentificare: contul din Noctura sau linkul personal de Stremio.
+    #[default]
+    Private,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AddonSettings {
+    #[serde(default)]
+    pub mode: Mode,
+    /// În modul privat, Stremio intră doar cu linkul personal (`addon-link`);
+    /// `false` îl oprește, iar filmele merg doar din Noctura, cu cont și parolă.
+    #[serde(default = "yes")]
+    pub stremio_links: bool,
     #[serde(default = "addon_port")]
     pub port: u16,
     /// Adresa HTTPS din fața add-on-ului (reverse proxy), pentru linkul de Stremio.
@@ -49,11 +66,17 @@ pub struct AddonSettings {
 impl Default for AddonSettings {
     fn default() -> AddonSettings {
         AddonSettings {
+            mode: Mode::Private,
+            stremio_links: true,
             port: ADDON_PORT,
             public_url: None,
             cinemeta: CINEMETA.to_string(),
         }
     }
+}
+
+fn yes() -> bool {
+    true
 }
 
 fn addon_port() -> u16 {

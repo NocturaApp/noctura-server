@@ -56,7 +56,7 @@ pub fn start(config: Config) -> anyhow::Result<(Running, mpsc::UnboundedReceiver
     runtime.spawn(release_idle(state.live.clone(), asks.clone()));
     let mut addon_port = None;
     if media.settings.has_media() {
-        runtime.spawn(keep_fresh(media.clone(), reqwest::Client::new()));
+        runtime.spawn(keep_fresh(media.clone()));
         let port = media.settings.addon.port;
         addon_port = Some(listen(&runtime, state.clone(), port)?);
     }
@@ -87,6 +87,7 @@ fn media(config: &Config) -> anyhow::Result<Media> {
         s3,
         shelf: Shelf::default(),
         matches: config.matches(),
+        client: reqwest::Client::new(),
     })
 }
 

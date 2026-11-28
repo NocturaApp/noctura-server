@@ -36,14 +36,27 @@ folder = "/srv/movies"            # a folder, a bucket, or both
 endpoint = "https://<account>.r2.cloudflarestorage.com"
 region = "auto"
 bucket = "movies"
-access_key = "…"                  # stays on the server; Stremio gets expiring links
+access_key = "…"                  # never leaves the server
 secret_key = "…"
 
 [addon]
+mode = "private"                  # or "public"
+stremio_links = true              # private mode: allow personal Stremio links
 public_url = "https://movies.example.com"   # optional, for the printed link
 ```
 
-Then give each person their own link (a new link replaces the old one):
+**Public:** anyone with the link can browse and play, with no account:
+`/addon/manifest.json`, for Stremio and Noctura alike. S3 files redirect to a
+presigned link that lasts 6 hours.
+
+**Private** (the default): nothing answers without signing in.
+
+- The Noctura app signs in with `POST /addon/login` (`{"name", "password"}`),
+  gets `{"session": "…"}` and sends `Authorization: Bearer …` with every request,
+  movie files included. `POST /addon/logout` ends the session.
+- Stremio has no accounts, so each person gets a personal, revocable link (a new
+  link replaces the old one). Set `stremio_links = false` to allow Noctura only.
+- S3 files are streamed through the server, so no S3 link ever reaches a client.
 
 ```sh
 noctura-server addon-link alice

@@ -1,6 +1,7 @@
 //! Logarea din pagina web. Încercările merg pe rând, iar o parolă greșită mai
 //! așteaptă o secundă, deci cineva din rețea poate încerca cel mult o parolă pe
-//! secundă. Hash-ul argon2 durează, așa că rulează pe un fir de fundal.
+//! secundă. Hash-ul argon2 durează, așa că rulează pe un fir de fundal. Aplicația
+//! Noctura se loghează la fel, prin `addon_login.rs`.
 
 use std::time::Duration;
 
@@ -17,8 +18,8 @@ use crate::state::State;
 
 #[derive(Deserialize)]
 pub struct Login {
-    name: String,
-    password: String,
+    pub name: String,
+    pub password: String,
 }
 
 pub async fn login(Shared(state): Shared<State>, Json(login): Json<Login>) -> Response {
@@ -40,7 +41,7 @@ pub async fn login(Shared(state): Shared<State>, Json(login): Json<Login>) -> Re
 }
 
 /// Cheia sesiunii noi, dacă numele și parola se potrivesc.
-fn check(path: &std::path::Path, login: &Login) -> anyhow::Result<Option<String>> {
+pub fn check(path: &std::path::Path, login: &Login) -> anyhow::Result<Option<String>> {
     let accounts = Accounts::open(path)?;
     match accounts.check(&login.name, &login.password)? {
         Some(account) => Ok(Some(accounts.create_session(account.id)?)),

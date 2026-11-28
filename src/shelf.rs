@@ -45,9 +45,12 @@ pub struct Media {
     pub shelf: Shelf,
     /// Unde țin minte răspunsurile Cinemeta (vezi `matches.rs`).
     pub matches: PathBuf,
+    /// Pentru Cinemeta și S3.
+    pub client: reqwest::Client,
 }
 
-pub async fn keep_fresh(media: Media, client: reqwest::Client) {
+pub async fn keep_fresh(media: Media) {
+    let client = media.client.clone();
     loop {
         let files = read_files(&media, &client).await;
         let mut catalog = Catalog::group(files);

@@ -1,6 +1,7 @@
 //! Bucketul S3 (AWS, R2, B2, MinIO): lista filmelor și adrese pre-semnate pentru
 //! citire. `rusty-s3` doar semnează adresele; cererile le face `reqwest`. Cheile
-//! nu pleacă niciodată de pe server: Stremio primește doar o adresă care expiră.
+//! nu pleacă niciodată de pe server. În modul public clientul primește o adresă
+//! care expiră; în modul privat nici atât (vezi `s3_relay.rs`).
 
 use std::time::Duration;
 
@@ -10,7 +11,7 @@ use rusty_s3::{Bucket, Credentials, S3Action, UrlStyle};
 use crate::media_scan::{Found, Place, is_video};
 use crate::settings::S3Settings;
 
-/// Cât ține o adresă de film: destul pentru un film lung cu pauze.
+/// Cât ține o adresă de film în modul public: destul pentru un film lung cu pauze.
 pub const PLAY_FOR: Duration = Duration::from_secs(6 * 3600);
 
 #[derive(Clone)]
@@ -41,8 +42,12 @@ impl S3 {
 
     /// Adresa pre-semnată pentru citirea unui obiect, cu `Range` cu tot.
     pub fn play_url(&self, key: &str) -> String {
+        self.read_url(key, PLAY_FOR)
+    }
+
+    pub fn read_url(&self, key: &str, valid_for: Duration) -> String {
         let action = self.bucket.get_object(Some(&self.credentials), key);
-        action.sign(PLAY_FOR).to_string()
+        action.sign(valid_for).to_string()
     }
 
     /// Toate filmele din bucket, pagină cu pagină (câte 1000 de obiecte).

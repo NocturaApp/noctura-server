@@ -4,23 +4,25 @@
 
 use axum::Json;
 use axum::extract::{Path, State as Shared};
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 
+use crate::addon_access::access;
 use crate::addon_json::{Meta, OneMeta, Video};
-use crate::addon_routes::json_name;
+use crate::addon_routes::{Wanted, json_name};
 use crate::catalog::Shown;
 use crate::state::State;
 
 pub async fn meta(
     Shared(state): Shared<State>,
-    Path((token, kind, file)): Path<(String, String, String)>,
+    Path(wanted): Path<Wanted>,
+    headers: HeaderMap,
 ) -> Response {
-    if state.addon_user(&token).is_none() {
+    if access(&state, wanted.token.as_deref(), &headers).is_none() {
         return StatusCode::UNAUTHORIZED.into_response();
     }
     let catalog = state.media.shelf.get();
-    let found = json_name(&file).and_then(|id| catalog.title(&kind, id));
+    let found = json_name(&wanted.file).and_then(|id| catalog.title(&wanted.kind, id));
     let Some(shown) = found else {
         return StatusCode::NOT_FOUND.into_response();
     };
