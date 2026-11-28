@@ -25,6 +25,8 @@ network-interface = "2"
 # Octeții filmului vin de la serverul local al motorului; aceleași opțiuni ca în
 # celelalte crate-uri, ca să nu compilăm reqwest de două ori.
 reqwest = { version = "0.13", default-features = false, features = ["default-tls", "socks", "stream"] }
+# Numele filmului dintr-un link (`Film%20(2010).mp4`); e deja în Cargo.lock prin `url`.
+percent-encoding = "2"
 # Conturile stau în SQLite, ca biblioteca; fiecare cont are și biblioteca lui.
 # Parola contului, cerută în terminal fără să apară pe ecran (`noctura-server add-user`).
 rpassword = "7"

@@ -5,6 +5,7 @@
 use axum::Router;
 use axum::routing::{get, post};
 
+use crate::fetch_start::{progress, start_fetch};
 use crate::state::State;
 use crate::upload_piece::put_piece;
 use crate::upload_preview::preview;
@@ -20,5 +21,7 @@ pub fn upload_routes() -> Router<State> {
             get(preview).put(put_piece).delete(cancel_upload),
         )
         .route("/api/uploads/{id}/publish", post(publish))
+        .route("/api/uploads/fetch", post(start_fetch))
+        .route("/api/uploads/{id}/progress", get(progress))
         .route("/api/search", get(search_titles))
 }

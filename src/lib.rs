@@ -45,6 +45,12 @@ mod cinemeta_meta;
 mod cinemeta_pick;
 mod config;
 mod cookie;
+mod fetch_copy;
+mod fetch_link;
+mod fetch_source;
+mod fetch_start;
+#[cfg(test)]
+mod fetch_tests;
 mod films;
 mod forward;
 mod invites;

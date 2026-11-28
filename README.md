@@ -109,6 +109,11 @@ poster). "Not this one?" searches Cinemeta again, and nothing reaches the catalo
 before **Publish**, which files it as `Title (Year)/Title (Year).mkv` or
 `Show/Season 01/Show S01E04.mkv`. Uploads left unfinished are deleted after two days.
 
+Instead of files, you can paste a magnet, a `.torrent` link or a direct link to a
+video. The server fetches it into the same upload folder (from a torrent it takes the
+largest video), shows the progress, then the same preview and **Publish**. It won't
+fetch links that lead into the home network.
+
 If `ffprobe` (part of [FFmpeg](https://ffmpeg.org)) is installed, the preview and a
 title's page also show the codecs and warn about what a browser can't play: HEVC
 video, AC3 or DTS sound, or an MKV that Safari and iPhones won't open. VLC plays them

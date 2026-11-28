@@ -43,6 +43,7 @@ pub async fn script(Path(name): Path<String>) -> Response {
         "add_pieces.js" => include_str!("../web/add_pieces.js"),
         "add_preview.js" => include_str!("../web/add_preview.js"),
         "add_search.js" => include_str!("../web/add_search.js"),
+        "add_fetch.js" => include_str!("../web/add_fetch.js"),
         "add.js" => include_str!("../web/add.js"),
         "own.js" => include_str!("../web/own.js"),
         "admin.js" => include_str!("../web/admin.js"),

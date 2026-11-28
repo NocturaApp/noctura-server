@@ -36,3 +36,5 @@
 }
 .warn { color: #ffc46b; font-size: 14px; margin: 4px 0; overflow-wrap: anywhere; }
 .file .note, .file .warn { padding-left: 4px; }
+.fetch { max-width: 920px; margin-top: 18px; }
+.fetch input { flex: 1; min-width: 220px; }

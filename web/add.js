@@ -1,7 +1,8 @@
 // Pagina „Adaugă”, pentru editori și administratori: tragi filmele în pagină, ele
 // urcă pe server câte o bucată de 8 MB (un film mare nu stă în memorie, iar după
 // o rețea căzută se reia doar bucata), apoi fiecare arată ce a recunoscut
-// serverul (add_preview.js). Abia „Publică” îl pune în catalog.
+// serverul (add_preview.js). Abia „Publică” îl pune în catalog. Sub zonă se poate
+// da și un magnet sau un link (add_fetch.js).
 
 "use strict";
 
@@ -27,7 +28,7 @@ function showAdd() {
     zone.classList.remove("over");
     addFiles(rows, await droppedFiles(event.dataTransfer));
   };
-  show(back, make("h2", { textContent: t("addTitle") }), zone, picker, rows);
+  show(back, make("h2", { textContent: t("addTitle") }), zone, fetchForm(rows), picker, rows);
 }
 
 function addFiles(rows, found) {

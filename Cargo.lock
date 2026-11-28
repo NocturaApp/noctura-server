@@ -2130,6 +2130,7 @@ dependencies = [
  "noctura-library",
  "noctura-torrent",
  "password-hash",
+ "percent-encoding",
  "reqwest",
  "rpassword",
  "rusqlite",

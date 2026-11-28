@@ -35,23 +35,26 @@ pub async fn start_upload(
     let Some(path) = clean_path(&wanted.path).filter(|_| wanted.size > 0) else {
         return (StatusCode::UNPROCESSABLE_ENTITY, "not-video").into_response();
     };
-    forget_old(&folder);
-    let id = new_token();
-    let dir = upload_dir(&folder, &id);
-    let ticket = Ticket {
-        path,
-        size: wanted.size,
-    };
-    let made = std::fs::create_dir_all(&dir)
-        .and_then(|_| std::fs::write(dir.join("ticket.json"), json!(ticket).to_string()))
-        .and_then(|_| std::fs::write(dir.join("file"), b""));
-    match made {
-        Ok(()) => Json(json!({ "id": id })).into_response(),
+    match new_upload(&folder, path, wanted.size) {
+        Ok(id) => Json(json!({ "id": id })).into_response(),
         Err(error) => {
             eprintln!("noctura-server: nu pot începe încărcarea: {error}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
     }
+}
+
+/// Folderul unei încărcări noi, cu `ticket.json` și un `file` gol; și pentru
+/// filmele aduse de server dintr-un magnet sau link (`fetch_start.rs`).
+pub fn new_upload(folder: &std::path::Path, path: String, size: u64) -> std::io::Result<String> {
+    forget_old(folder);
+    let id = new_token();
+    let dir = upload_dir(folder, &id);
+    let ticket = Ticket { path, size };
+    std::fs::create_dir_all(&dir)?;
+    std::fs::write(dir.join("ticket.json"), json!(ticket).to_string())?;
+    std::fs::write(dir.join("file"), b"")?;
+    Ok(id)
 }
 
 pub async fn cancel_upload(
