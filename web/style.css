@@ -88,3 +88,21 @@ input {
 video { width: 100%; max-height: 78vh; background: #000; border-radius: 12px; }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 14px 0; }
 .link { word-break: break-all; color: var(--muted); font-size: 14px; }
+/* Pagina „Adaugă”: zona în care tragi filmele și câte un rând pentru fiecare. */
+.drop {
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.drop.over { border-color: var(--accent); color: var(--text); }
+.uploads { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; max-width: 900px; }
+.upload { display: flex; gap: 16px; background: var(--surface); border-radius: 12px; padding: 14px; }
+.upload img, .upload .blank { width: 110px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; background: var(--line); flex: none; }
+.upload .about { flex: 1; min-width: 0; }
+.upload .name { font-weight: 700; overflow-wrap: anywhere; }
+.upload .note { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; margin: 4px 0; }
+.upload .bar { margin: 8px 0; }
+.upload button.quiet { background: var(--line); }
+.grid.small { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }

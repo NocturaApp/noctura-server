@@ -1,5 +1,6 @@
 //! Ce împart testele add-on-ului: un folder cu un film și un episod, setările
-//! serverului, contul „Ana” și un Cinemeta fals care știe doar de „Sintel”.
+//! serverului, contul „Ana” (primul, deci administrator) și un Cinemeta fals
+//! care știe doar de „Sintel”: la căutare și după id.
 //! Nu fiecare test le folosește pe toate.
 #![allow(dead_code)]
 
@@ -50,16 +51,28 @@ pub async fn fake_cinemeta() -> String {
         .await
         .unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
-    let app = Router::new().route("/catalog/{kind}/top/{search}", get(search));
+    let app = Router::new()
+        .route("/catalog/{kind}/top/{search}", get(search))
+        .route("/meta/{kind}/{file}", get(meta));
     tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     url
 }
 
+fn sintel() -> Value {
+    json!({"id": "tt1727587", "name": "Sintel", "releaseInfo": "2010",
+        "poster": "https://example.org/sintel.jpg"})
+}
+
 async fn search(UrlPath((kind, _search)): UrlPath<(String, String)>) -> Json<Value> {
-    let sintel = json!({"id": "tt1727587", "name": "Sintel", "releaseInfo": "2010",
-        "poster": "https://example.org/sintel.jpg"});
     match kind.as_str() {
-        "movie" => Json(json!({ "metas": [sintel] })),
+        "movie" => Json(json!({ "metas": [sintel()] })),
         _ => Json(json!({ "metas": [] })),
+    }
+}
+
+async fn meta(UrlPath((kind, file)): UrlPath<(String, String)>) -> Result<Json<Value>, StatusCode> {
+    match (kind.as_str(), file.as_str()) {
+        ("movie", "tt1727587.json") => Ok(Json(json!({ "meta": sintel() }))),
+        _ => Err(StatusCode::NOT_FOUND),
     }
 }

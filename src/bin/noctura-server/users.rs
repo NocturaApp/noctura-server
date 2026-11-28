@@ -1,18 +1,22 @@
 //! Conturile, din terminal. Parola se cere fără ecou când rulăm într-un terminal;
 //! altfel (de exemplu `echo parola | noctura-server add-user Ana` în Docker) se
-//! citește prima linie de pe stdin.
+//! citește prima linie de pe stdin. Primul cont e mereu administrator.
 
 use std::io::{BufRead, IsTerminal};
 
-use noctura_server::{Account, Accounts, remove_account};
+use noctura_server::{Account, Accounts, Role, remove_account};
 
 use crate::args::Options;
 
 pub fn add(options: &Options, name: &str) -> anyhow::Result<()> {
     let password = read_password()?;
     let accounts = Accounts::open(&options.config.accounts())?;
-    let account = accounts.add(name, &password)?;
-    println!("Contul „{}” e gata.", account.name);
+    let account = accounts.add_with_role(name, &password, options.role)?;
+    println!(
+        "Contul „{}” e gata ({}).",
+        account.name,
+        account.role.as_str()
+    );
     Ok(())
 }
 
@@ -26,8 +30,16 @@ pub fn remove(options: &Options, name: &str) -> anyhow::Result<()> {
 
 pub fn list(options: &Options) -> anyhow::Result<()> {
     for account in Accounts::open(&options.config.accounts())?.list()? {
-        println!("{}", account.name);
+        println!("{}  ({})", account.name, account.role.as_str());
     }
+    Ok(())
+}
+
+pub fn set_role(options: &Options, name: &str, role: Role) -> anyhow::Result<()> {
+    let accounts = Accounts::open(&options.config.accounts())?;
+    let account = find(&accounts, name)?;
+    accounts.set_role(account.id, role)?;
+    println!("„{}” e acum {}.", account.name, role.as_str());
     Ok(())
 }
 

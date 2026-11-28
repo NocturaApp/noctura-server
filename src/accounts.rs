@@ -1,13 +1,15 @@
 //! Conturile serverului de acasă, într-un fișier SQLite separat de bibliotecă
 //! (`Noctura/server/accounts.db`): numele și hash-ul parolei. Istoricul fiecărui
 //! cont stă în biblioteca lui (vezi `user_library.rs`), nu aici. Tot aici stau
-//! și sesiunile de login (vezi `sessions.rs`).
+//! și sesiunile de login (vezi `sessions.rs`) și rolul contului (`account_roles.rs`).
 
 use std::path::Path;
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Row, params};
 
+use crate::account_roles::{add_role_column, role_of};
 use crate::password::{hash, verify};
+use crate::roles::Role;
 use crate::rules::{Refused, check};
 use crate::{addon_tokens, sessions};
 
@@ -22,6 +24,7 @@ const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS accounts (
 pub struct Account {
     pub id: i64,
     pub name: String,
+    pub role: Role,
 }
 
 pub struct Accounts {
@@ -45,26 +48,34 @@ impl Accounts {
 
     fn with_tables(conn: Connection) -> anyhow::Result<Accounts> {
         conn.execute_batch(SCHEMA)?;
+        add_role_column(&conn)?;
         conn.execute_batch(sessions::SCHEMA)?;
         conn.execute_batch(addon_tokens::SCHEMA)?;
         Ok(Accounts { conn })
     }
 
-    /// Un cont nou. Un nume sau o parolă nepotrivită dă eroarea `Refused`.
+    /// Un cont nou, membru (sau administrator, dacă e primul).
     pub fn add(&self, name: &str, password: &str) -> anyhow::Result<Account> {
+        self.add_with_role(name, password, Role::Member)
+    }
+
+    /// Un nume sau o parolă nepotrivită dă eroarea `Refused`.
+    pub fn add_with_role(&self, name: &str, password: &str, role: Role) -> anyhow::Result<Account> {
         let name = name.trim();
         check(name, password)?;
         if self.id_of(name)?.is_some() {
             return Err(Refused::Taken.into());
         }
+        let role = self.role_for_new(role)?;
         self.conn.execute(
-            "INSERT INTO accounts (name, password_hash) VALUES (?1, ?2)",
-            params![name, hash(password)?],
+            "INSERT INTO accounts (name, password_hash, role) VALUES (?1, ?2, ?3)",
+            params![name, hash(password)?, role.as_str()],
         )?;
         let id = self.conn.last_insert_rowid();
         Ok(Account {
             id,
             name: name.to_string(),
+            role,
         })
     }
 
@@ -84,13 +95,8 @@ impl Accounts {
     pub fn list(&self) -> anyhow::Result<Vec<Account>> {
         let mut query = self
             .conn
-            .prepare("SELECT id, name FROM accounts ORDER BY name COLLATE NOCASE")?;
-        let rows = query.query_map(params![], |row| {
-            Ok(Account {
-                id: row.get(0)?,
-                name: row.get(1)?,
-            })
-        })?;
+            .prepare("SELECT id, name, role FROM accounts ORDER BY name COLLATE NOCASE")?;
+        let rows = query.query_map(params![], account_of)?;
         let mut list = Vec::new();
         for row in rows {
             list.push(row?);
@@ -100,34 +106,30 @@ impl Accounts {
 
     /// Contul cu id-ul dat, dacă (încă) există.
     pub fn find(&self, id: i64) -> anyhow::Result<Option<Account>> {
-        let name: Option<String> = self
+        let sql = "SELECT id, name, role FROM accounts WHERE id = ?1";
+        let found = self
             .conn
-            .query_row(
-                "SELECT name FROM accounts WHERE id = ?1",
-                params![id],
-                |row| row.get(0),
-            )
+            .query_row(sql, params![id], account_of)
             .optional()?;
-        Ok(name.map(|name| Account { id, name }))
+        Ok(found)
     }
 
     /// Contul, dacă numele și parola se potrivesc. Și pentru un nume necunoscut
     /// facem un hash, ca durata răspunsului să nu spună ce nume există.
     pub fn check(&self, name: &str, password: &str) -> anyhow::Result<Option<Account>> {
-        let found: Option<(i64, String, String)> = self
+        let sql = "SELECT id, name, role, password_hash FROM accounts WHERE name = ?1";
+        let found = self
             .conn
-            .query_row(
-                "SELECT id, name, password_hash FROM accounts WHERE name = ?1",
-                params![name.trim()],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-            )
+            .query_row(sql, params![name.trim()], |row| {
+                Ok((account_of(row)?, row.get::<_, String>(3)?))
+            })
             .optional()?;
-        let Some((id, name, stored)) = found else {
+        let Some((account, stored)) = found else {
             hash(password)?;
             return Ok(None);
         };
         match verify(password, &stored) {
-            true => Ok(Some(Account { id, name })),
+            true => Ok(Some(account)),
             false => Ok(None),
         }
     }
@@ -150,4 +152,14 @@ impl Accounts {
             .optional()?;
         Ok(id)
     }
+}
+
+/// Un rând cu `id, name, role`, în ordinea asta.
+fn account_of(row: &Row) -> rusqlite::Result<Account> {
+    let role: String = row.get(2)?;
+    Ok(Account {
+        id: row.get(0)?,
+        name: row.get(1)?,
+        role: role_of(&role),
+    })
 }

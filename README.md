@@ -10,7 +10,8 @@ stays on.
 ## Run it on its own
 
 ```sh
-cargo run --release -- add-user alice     # asks for a password
+cargo run --release -- add-user alice     # asks for a password; the first account is the administrator
+cargo run --release -- add-user bob --role editor
 cargo run --release -- --port 8787
 ```
 
@@ -18,7 +19,10 @@ Then open `http://<this computer's address>:8787` on another device.
 
 Options: `--data DIR`, `--cache DIR`, and `--vpn INTERFACE [--kill-switch]` or
 `--proxy socks5://…` to keep the torrent traffic private. Other commands:
-`remove-user NAME`, `users`.
+`set-role NAME ROLE`, `remove-user NAME`, `users`.
+
+Each account has one of three roles: **administrator**, **editor** (adds movies
+and series) or **member** (watches). The server checks the role on every request.
 
 ## Your own movies and series, in Stremio
 
@@ -74,6 +78,15 @@ movies.example.com {
 ```
 
 Never point a proxy at port 8787: that port trusts every local address.
+
+### Adding movies from the browser
+
+Editors and administrators get an **Add** button on the home page. Drop movies, or
+a folder with a whole season, onto the page. They upload in 8 MB pieces into
+`folder`, then each one shows what the server recognised (title, year, `S01E04`,
+poster). "Not this one?" searches Cinemeta again, and nothing reaches the catalog
+before **Publish**, which files it as `Title (Year)/Title (Year).mkv` or
+`Show/Season 01/Show S01E04.mkv`. Uploads left unfinished are deleted after two days.
 
 ## License
 

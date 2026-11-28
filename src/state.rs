@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use axum::http::HeaderMap;
+use axum::http::{HeaderMap, StatusCode};
 
 use crate::accounts::{Account, Accounts};
 use crate::ask::Asks;
@@ -32,6 +32,17 @@ impl State {
         let accounts = self.accounts()?;
         let id = accounts.session_account(&token).ok()??;
         accounts.find(id).ok()?
+    }
+
+    /// Contul logat care poate schimba filmele: editor sau administrator. Rolul
+    /// se citește la fiecare cerere, deci un rol luat înapoi contează imediat.
+    /// 401 fără login, 403 pentru un membru.
+    pub fn editor(&self, headers: &HeaderMap) -> Result<Account, StatusCode> {
+        let account = self.user(headers).ok_or(StatusCode::UNAUTHORIZED)?;
+        match account.role.can_edit() {
+            true => Ok(account),
+            false => Err(StatusCode::FORBIDDEN),
+        }
     }
 
     /// Contul care cere filmul: din cookie sau, pentru VLC, din cheia `t` din adresă.

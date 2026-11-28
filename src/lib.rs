@@ -8,7 +8,13 @@
 //! bucket S3 (`settings.rs`), date mai departe în Stremio ca add-on, cu o cheie
 //! pe cont (`addon_routes.rs`). Din afara casei ajunge doar add-on-ul, printr-un
 //! port separat, pus în spatele unui reverse proxy cu HTTPS (`addon_listen.rs`).
+//!
+//! Conturile au roluri fixe (`roles.rs`). Editorii și administratorii pun filme
+//! noi din pagina „Adaugă” (`upload_routes.rs`), direct în folderul serverului.
 
+mod account_roles;
+#[cfg(test)]
+mod account_roles_tests;
 mod accounts;
 #[cfg(test)]
 mod accounts_tests;
@@ -28,6 +34,8 @@ mod catalog_find;
 #[cfg(test)]
 mod catalog_tests;
 mod cinemeta;
+mod cinemeta_meta;
+mod cinemeta_pick;
 mod config;
 mod cookie;
 mod films;
@@ -45,6 +53,7 @@ mod pages;
 mod password;
 mod progress;
 mod reader;
+mod roles;
 mod routes;
 mod rules;
 mod running;
@@ -58,12 +67,24 @@ mod shelf;
 mod shelf_match;
 mod state;
 mod stream;
+mod upload_move;
+mod upload_names;
+#[cfg(test)]
+mod upload_names_tests;
+mod upload_piece;
+mod upload_place;
+mod upload_preview;
+mod upload_publish;
+mod upload_routes;
+mod upload_search;
+mod upload_start;
 mod user_library;
 
 pub use accounts::{Account, Accounts};
 pub use addresses::addresses;
 pub use ask::Ask;
 pub use config::{Config, PORT};
+pub use roles::Role;
 pub use rules::Refused;
 pub use running::{Running, start};
 pub use settings::{ADDON_PORT, Mode, Settings};

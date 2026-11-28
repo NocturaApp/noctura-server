@@ -28,6 +28,11 @@ pub async fn script(Path(name): Path<String>) -> Response {
         "episodes.js" => include_str!("../web/episodes.js"),
         "player.js" => include_str!("../web/player.js"),
         "vlc.js" => include_str!("../web/vlc.js"),
+        "add_drop.js" => include_str!("../web/add_drop.js"),
+        "add_pieces.js" => include_str!("../web/add_pieces.js"),
+        "add_preview.js" => include_str!("../web/add_preview.js"),
+        "add_search.js" => include_str!("../web/add_search.js"),
+        "add.js" => include_str!("../web/add.js"),
         "app.js" => include_str!("../web/app.js"),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };

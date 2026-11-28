@@ -1,6 +1,7 @@
 //! Adresele serverului. Totul trece întâi prin `only_lan`: din afara rețelei din
 //! casă nu răspunde nimic, nici măcar pagina de login. Add-on-ul Stremio e și
 //! aici, pentru Stremio din casă; din afară ajunge doar el, prin `addon_listen.rs`.
+//! Pagina „Adaugă” (`upload_routes.rs`) e doar aici, în casă.
 
 use axum::Router;
 use axum::middleware::from_fn;
@@ -14,6 +15,7 @@ use crate::pages::{index, script, style};
 use crate::progress::progress;
 use crate::state::State;
 use crate::stream::stream;
+use crate::upload_routes::upload_routes;
 
 pub fn routes(state: State) -> Router {
     Router::new()
@@ -27,6 +29,7 @@ pub fn routes(state: State) -> Router {
         .route("/api/progress", post(progress))
         .route("/stream/{info_hash}/{file_index}", get(stream))
         .merge(addon_routes())
+        .merge(upload_routes())
         .layer(from_fn(only_lan))
         .with_state(state)
 }

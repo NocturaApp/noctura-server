@@ -1,6 +1,7 @@
 //! Catalogul de acum, împărțit de toate cererile add-on-ului. Se citește la
 //! pornire și apoi la fiecare jumătate de oră, ca un film pus între timp în folder
-//! sau în bucket să apară singur. O citire nouă înlocuiește catalogul întreg.
+//! sau în bucket să apară singur, și imediat după un „Publică” din pagina
+//! „Adaugă” (`wake`). O citire nouă înlocuiește catalogul întreg.
 
 use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
@@ -17,6 +18,8 @@ const EVERY: Duration = Duration::from_secs(30 * 60);
 #[derive(Clone, Default)]
 pub struct Shelf {
     now: Arc<RwLock<Arc<Catalog>>>,
+    /// Un film publicat cere o citire nouă acum, nu peste o jumătate de oră.
+    soon: Arc<tokio::sync::Notify>,
 }
 
 impl Shelf {
@@ -26,6 +29,11 @@ impl Shelf {
             .read()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         now.clone()
+    }
+
+    /// Dacă o citire e chiar în curs, mai urmează una după ea.
+    pub fn wake(&self) {
+        self.soon.notify_one();
     }
 
     fn put(&self, catalog: Catalog) {
@@ -67,7 +75,7 @@ pub async fn keep_fresh(media: Media) {
             catalog.titles.len()
         );
         media.shelf.put(catalog);
-        tokio::time::sleep(EVERY).await;
+        let _ = tokio::time::timeout(EVERY, media.shelf.soon.notified()).await;
     }
 }
 

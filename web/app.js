@@ -34,6 +34,11 @@ async function loadFilms() {
   films = body.films;
   document.getElementById("who").textContent = body.user;
   document.getElementById("logout").hidden = false;
+  // Doar o scurtătură: serverul verifică rolul și la fiecare cerere din „Adaugă”.
+  const add = document.getElementById("add");
+  add.textContent = t("add");
+  add.onclick = showAdd;
+  add.hidden = !(body.role === "administrator" || body.role === "editor");
   showList();
 }
 

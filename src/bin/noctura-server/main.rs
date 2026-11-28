@@ -4,7 +4,8 @@
 //!
 //!     noctura-server [--port 8787] [--data DIR] [--cache DIR]
 //!                  [--vpn INTERFAȚĂ [--kill-switch] | --proxy socks5://...]
-//!     noctura-server add-user NUME      (parola se cere în terminal sau vine pe stdin)
+//!     noctura-server add-user NUME [--role ROL]  (parola se cere în terminal sau vine pe stdin)
+//!     noctura-server set-role NUME ROL  (administrator, editor sau member)
 //!     noctura-server remove-user NUME
 //!     noctura-server users
 //!     noctura-server addon-link NUME    (linkul de pus în Stremio)
@@ -30,6 +31,7 @@ fn main() {
     let done = match &options.command {
         Command::Serve => serve::serve(&options),
         Command::AddUser(name) => users::add(&options, name),
+        Command::SetRole(name, role) => users::set_role(&options, name, *role),
         Command::RemoveUser(name) => users::remove(&options, name),
         Command::Users => users::list(&options),
         Command::AddonLink(name) => addon::link(&options, name),

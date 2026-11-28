@@ -1,6 +1,7 @@
 //! `GET /api/films`: lista de filme pentru pagina web, din biblioteca aplicației,
 //! cu „unde ai rămas” din biblioteca contului logat. Episoadele unui serial stau
-//! împreună, sub titlul lor, ca pe Mac.
+//! împreună, sub titlul lor, ca pe Mac. Rolul contului îi spune paginii dacă să
+//! arate „Adaugă”; serverul îl verifică oricum la fiecare cerere.
 
 use axum::Json;
 use axum::extract::State as Shared;
@@ -9,6 +10,7 @@ use axum::response::{IntoResponse, Response};
 use noctura_library::{Known, Library};
 use serde::Serialize;
 
+use crate::roles::Role;
 use crate::state::State;
 use crate::user_library;
 
@@ -36,6 +38,7 @@ pub struct File {
 #[derive(Serialize)]
 pub struct Answer {
     user: String,
+    role: Role,
     films: Vec<Film>,
 }
 
@@ -46,6 +49,7 @@ pub async fn films(Shared(state): Shared<State>, headers: HeaderMap) -> Response
     match list(&state, account.id) {
         Ok(films) => Json(Answer {
             user: account.name,
+            role: account.role,
             films,
         })
         .into_response(),

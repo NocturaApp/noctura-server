@@ -1,8 +1,11 @@
 //! Titlul ghicit din nume, căutat în Cinemeta (catalogul de metadate al lui
 //! Stremio): dă id-ul IMDb (`tt…`), numele corect și posterul. Cu id-ul IMDb,
 //! Stremio arată pagina obișnuită a filmului și găsește singur subtitrările.
+//! Pagina „Adaugă” arată toată lista, ca editorul să aleagă altul.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+
+use crate::cinemeta_pick::pick;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Match {
@@ -17,19 +20,38 @@ struct Answer {
     metas: Vec<Meta>,
 }
 
-#[derive(Deserialize)]
-struct Meta {
-    id: String,
-    name: String,
+/// Un rezultat Cinemeta, trimis așa și paginii „Adaugă”.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Meta {
+    pub id: String,
+    pub name: String,
     #[serde(default)]
-    poster: String,
+    pub poster: String,
     /// „2010” la filme, „2008-2013” la seriale.
     #[serde(default, rename = "releaseInfo")]
-    release_info: String,
+    pub release_info: String,
 }
 
-/// `kind` e `movie` sau `series`. Cu anul cunoscut, câștigă primul rezultat din
-/// același an; altfel, primul rezultat.
+/// Rezultatele cu id IMDb; `kind` e `movie` sau `series`.
+pub async fn search_list(
+    client: &reqwest::Client,
+    base: &str,
+    kind: &str,
+    title: &str,
+) -> anyhow::Result<Vec<Meta>> {
+    let search = format!("search={title}.json");
+    let url = cinemeta_url(base, &["catalog", kind, "top", &search])?;
+    let answer = client.get(url).send().await?.error_for_status()?;
+    let answer: Answer = serde_json::from_str(&answer.text().await?)?;
+    let mut found = Vec::new();
+    for meta in answer.metas {
+        if meta.id.starts_with("tt") {
+            found.push(meta);
+        }
+    }
+    Ok(found)
+}
+
 pub async fn search(
     client: &reqwest::Client,
     base: &str,
@@ -37,26 +59,15 @@ pub async fn search(
     title: &str,
     year: Option<u16>,
 ) -> anyhow::Result<Option<Match>> {
+    let metas = search_list(client, base, kind, title).await?;
+    Ok(pick(&metas, title, year).map(|meta| meta.to_match()))
+}
+
+/// Segmentele se pun cu `extend`, deci un titlu cu „/” sau „?” nu strică adresa.
+pub fn cinemeta_url(base: &str, parts: &[&str]) -> anyhow::Result<reqwest::Url> {
     let mut url = reqwest::Url::parse(base)?;
-    let search = format!("search={title}.json");
     url.path_segments_mut()
         .map_err(|_| anyhow::anyhow!("adresa Cinemeta nu e bună: {base}"))?
-        .extend(["catalog", kind, "top", &search]);
-    let answer = client.get(url).send().await?.error_for_status()?;
-    let answer: Answer = serde_json::from_str(&answer.text().await?)?;
-    let imdb: Vec<Meta> = answer
-        .metas
-        .into_iter()
-        .filter(|meta| meta.id.starts_with("tt"))
-        .collect();
-    let same_year = |meta: &&Meta| match year {
-        Some(year) => meta.release_info.starts_with(&year.to_string()),
-        None => true,
-    };
-    let best = imdb.iter().find(same_year).or(imdb.first());
-    Ok(best.map(|meta| Match {
-        imdb_id: meta.id.clone(),
-        name: meta.name.clone(),
-        poster: meta.poster.clone(),
-    }))
+        .extend(parts);
+    Ok(url)
 }
