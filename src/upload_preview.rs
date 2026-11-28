@@ -1,7 +1,8 @@
 //! `GET /api/uploads/{id}`: ce crede serverul că e filmul încărcat, pentru
 //! previzualizare: titlul, anul și episodul din nume (`media_name.rs`) și cel mai
 //! potrivit titlu din Cinemeta, cu poster. Editorul îl poate schimba înainte de
-//! „Publică” (vezi `upload_search.rs`).
+//! „Publică” (vezi `upload_search.rs`). Cu `ffprobe` spune și dacă browserele
+//! îl vor putea reda (`probe_check.rs`).
 
 use axum::Json;
 use axum::extract::{Path, State as Shared};
@@ -12,6 +13,8 @@ use serde::Serialize;
 use crate::cinemeta::{Meta, search_list};
 use crate::cinemeta_pick::pick;
 use crate::media_name::guess;
+use crate::probe::{Codecs, probe};
+use crate::probe_check::problems;
 use crate::state::State;
 use crate::upload_place::{find_upload, upload_folder};
 
@@ -28,6 +31,9 @@ pub struct Preview {
     episode: Option<u32>,
     /// Ce a găsit Cinemeta; `null` dacă nimic sau dacă nu răspunde.
     found: Option<Meta>,
+    /// `null` fără `ffprobe` sau înainte să fi sosit tot fișierul.
+    codecs: Option<Codecs>,
+    problems: Vec<&'static str>,
 }
 
 pub async fn preview(
@@ -51,6 +57,14 @@ pub async fn preview(
         None => "movie",
     };
     let found = best(&state, kind, &guessed.title, guessed.year).await;
+    let codecs = match upload.received() == upload.ticket.size {
+        true => probe(&upload.file().display().to_string()).await,
+        false => None,
+    };
+    let problems = match &codecs {
+        Some(codecs) => problems(codecs, &upload.ticket.path),
+        None => Vec::new(),
+    };
     Json(Preview {
         path: upload.ticket.path.clone(),
         size: upload.ticket.size,
@@ -61,6 +75,8 @@ pub async fn preview(
         season: guessed.episode.map(|(season, _)| season),
         episode: guessed.episode.map(|(_, episode)| episode),
         found,
+        codecs,
+        problems,
     })
     .into_response()
 }

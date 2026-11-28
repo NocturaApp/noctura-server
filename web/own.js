@@ -39,7 +39,10 @@ function fileRow(title, file, note) {
   }
   const remove = make("button", { className: "quiet", textContent: t("remove"), onclick: () => removeFile(title, file, note) });
   const share = make("button", { className: "quiet", textContent: t("share"), onclick: () => shareFile(file, note) });
-  return make("div", { className: "row" }, [playButton, subtitleButton(file, note), share, remove]);
+  const codecs = make("div");
+  checkFile(file, codecs);
+  const row = make("div", { className: "row" }, [playButton, subtitleButton(file, note), share, remove]);
+  return make("div", { className: "file" }, [row, codecs]);
 }
 
 async function rematch(title, meta, note) {

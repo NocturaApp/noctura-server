@@ -109,6 +109,11 @@ poster). "Not this one?" searches Cinemeta again, and nothing reaches the catalo
 before **Publish**, which files it as `Title (Year)/Title (Year).mkv` or
 `Show/Season 01/Show S01E04.mkv`. Uploads left unfinished are deleted after two days.
 
+If `ffprobe` (part of [FFmpeg](https://ffmpeg.org)) is installed, the preview and a
+title's page also show the codecs and warn about what a browser can't play: HEVC
+video, AC3 or DTS sound, or an MKV that Safari and iPhones won't open. VLC plays them
+all. The Docker image includes FFmpeg.
+
 The server's own movies and series show up for every account under **On this
 server** on the home page, and play in the browser (or in VLC), resuming where each
 account stopped (**Continue watching**). On a title's page,

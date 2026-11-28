@@ -11,6 +11,7 @@ use crate::own_play::play_file;
 use crate::own_rematch::rematch;
 use crate::own_save::save_progress;
 use crate::own_subtitles::{add_subtitle, list_subtitles, one_subtitle};
+use crate::probe_route::check_file;
 use crate::state::State;
 
 pub fn own_routes() -> Router<State> {
@@ -24,4 +25,5 @@ pub fn own_routes() -> Router<State> {
             get(list_subtitles).post(add_subtitle),
         )
         .route("/api/media/{id}/subtitles/{number}", get(one_subtitle))
+        .route("/api/media/{id}/check", get(check_file))
 }

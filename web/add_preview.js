@@ -25,6 +25,7 @@ function drawPreview(row, id, info, chosen) {
   const about = make("div", { className: "about" }, [
     make("div", { className: "name", textContent: titleLine(info, chosen) }),
     make("div", { className: "note", textContent: info.path }),
+    codecLine(info),
     note,
     make("div", { className: "row" }, [publishButton, other]),
     search,
