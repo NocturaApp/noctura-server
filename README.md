@@ -147,6 +147,19 @@ the `/watch/…` link plays only that file (with its subtitles) for 7 days, unti
 is withdrawn on the **Accounts** page. Like the rest of the web page, both links
 answer only inside the home network for now.
 
+### Libraries and limits
+
+An administrator can make **Libraries** (say "Kids" or "Dan's movies") on the
+**Accounts** page, and editors put a title into one, with an age (7+, 12+, 15+,
+18+), from the title's page. The rule belongs to the title's top folder, so a
+whole series moves at once. Everyone sees a title with no library; a library's
+titles are seen only by the accounts it was given to (and by administrators).
+Stremio's public add-on, with no account, sees only titles with no library.
+
+Each account also has **Limits**: an age limit (titles with no age are hidden from
+it, since nobody checked them), whether it may **Share** or **Download** files, and
+a space quota for what it uploads or fetches.
+
 ## License
 
 [GPL-3.0-or-later](LICENSE)

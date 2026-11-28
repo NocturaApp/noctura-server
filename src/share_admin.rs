@@ -37,9 +37,15 @@ pub async fn add_share(
         Ok(account) => account,
         Err(status) => return status.into_response(),
     };
-    let Some(name) = state.media.shelf.get().file_name(&asked.id) else {
+    let Some(name) = state.catalog_for(Some(&account)).file_name(&asked.id) else {
         return StatusCode::NOT_FOUND.into_response();
     };
+    let limits = state
+        .accounts()
+        .and_then(|accounts| accounts.limits(account.id).ok());
+    if !limits.is_some_and(|limits| limits.can_share) {
+        return (StatusCode::FORBIDDEN, "no-share").into_response();
+    }
     let days = asked.days.unwrap_or(7).clamp(1, 30);
     let made = Accounts::open(&state.config.accounts())
         .and_then(|a| a.new_share(&asked.id, &account.name, days));

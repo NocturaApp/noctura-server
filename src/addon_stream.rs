@@ -8,7 +8,7 @@ use axum::http::header::HOST;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 
-use crate::addon_access::access;
+use crate::addon_access::{access, viewer};
 use crate::addon_json::{Hints, Stream, Streams};
 use crate::addon_routes::{Wanted, json_name};
 use crate::addon_subtitles::subtitles_for;
@@ -27,7 +27,7 @@ pub async fn stream(
     let Some(id) = json_name(&wanted.file) else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    let catalog = state.media.shelf.get();
+    let catalog = state.catalog_for(viewer(&state, wanted.token.as_deref(), &headers).as_ref());
     let base = format!("{}{}", public_base(&headers), entry.prefix());
     let mut streams = Vec::new();
     for found in catalog.files_for(&wanted.kind, id) {
@@ -77,7 +77,8 @@ pub async fn file(
     if access(&state, wanted.token.as_deref(), request.headers()).is_none() {
         return StatusCode::UNAUTHORIZED.into_response();
     }
-    let catalog = state.media.shelf.get();
+    let catalog =
+        state.catalog_for(viewer(&state, wanted.token.as_deref(), request.headers()).as_ref());
     let Some(found) = catalog.file(&wanted.id) else {
         return StatusCode::NOT_FOUND.into_response();
     };

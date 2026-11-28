@@ -26,10 +26,11 @@ pub async fn check_file(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    if let Err(status) = state.editor(&headers) {
-        return status.into_response();
-    }
-    let Some(found) = state.media.shelf.get().file(&id).cloned() else {
+    let account = match state.editor(&headers) {
+        Ok(account) => account,
+        Err(status) => return status.into_response(),
+    };
+    let Some(found) = state.catalog_for(Some(&account)).file(&id).cloned() else {
         return StatusCode::NOT_FOUND.into_response();
     };
     Json(checked(&state, &found).await).into_response()

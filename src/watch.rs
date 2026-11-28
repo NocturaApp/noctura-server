@@ -58,7 +58,7 @@ pub async fn watch_subtitle(
     Path((code, number)): Path<(String, usize)>,
 ) -> Response {
     match shared(&state, &code) {
-        Some(id) => vtt_of(&state, &id, number),
+        Some(id) => vtt_of(&state.media.shelf.get(), &id, number),
         None => StatusCode::NOT_FOUND.into_response(),
     }
 }

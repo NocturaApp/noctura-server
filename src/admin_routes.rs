@@ -1,15 +1,18 @@
 //! Pagina „Conturi”, doar pentru administratori (verificat la fiecare cerere, cu
-//! `State::admin`): conturile, rolurile, parolele și jurnalul schimbărilor.
+//! `State::admin`): conturile, rolurile, parolele, bibliotecile, limitele și
+//! jurnalul schimbărilor.
 
 use axum::Json;
 use axum::Router;
 use axum::extract::State as Shared;
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, patch};
+use axum::routing::{delete, get, patch};
 
 use crate::admin_accounts::{add_account, failed, list_accounts};
 use crate::admin_change::{change_account, delete_account};
+use crate::admin_libraries::{add_library, list_libraries, remove_library};
+use crate::admin_limits::{get_limits, set_limits};
 use crate::state::State;
 
 pub fn admin_routes() -> Router<State> {
@@ -19,6 +22,9 @@ pub fn admin_routes() -> Router<State> {
             "/api/accounts/{id}",
             patch(change_account).delete(delete_account),
         )
+        .route("/api/accounts/{id}/limits", get(get_limits).put(set_limits))
+        .route("/api/libraries", get(list_libraries).post(add_library))
+        .route("/api/libraries/{id}", delete(remove_library))
         .route("/api/journal", get(journal))
 }
 

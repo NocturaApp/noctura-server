@@ -54,8 +54,8 @@ button, .button {
   transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 button:hover, .button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255, 122, 89, 0.3); }
-button.quiet { background: var(--surface-2); color: var(--text); font-weight: 600; border: 1px solid var(--line); }
-button.quiet:hover { background: #232c46; box-shadow: none; }
+button.quiet, .button.quiet { background: var(--surface-2); color: var(--text); font-weight: 600; border: 1px solid var(--line); }
+button.quiet:hover, .button.quiet:hover { background: #232c46; box-shadow: none; }
 button:focus-visible, .card:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 input, select {
   font: inherit; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line);

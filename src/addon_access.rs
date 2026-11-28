@@ -10,6 +10,7 @@
 use axum::http::HeaderMap;
 use axum::http::header::AUTHORIZATION;
 
+use crate::accounts::Account;
 use crate::settings::Mode;
 use crate::state::State;
 
@@ -52,6 +53,18 @@ pub fn access(state: &State, token: Option<&str>, headers: &HeaderMap) -> Option
             Some(Access::Plain)
         }
     }
+}
+
+/// Contul care cere, pentru ce poate vedea (`sight.rs`): din cheia din adresă sau
+/// din sesiunea aplicației. `None` în modul public, fără niciuna.
+pub fn viewer(state: &State, token: Option<&str>, headers: &HeaderMap) -> Option<Account> {
+    if let Some(token) = token {
+        return state.addon_user(token);
+    }
+    let session = bearer(headers)?;
+    let accounts = state.accounts()?;
+    let id = accounts.session_account(session).ok()??;
+    accounts.find(id).ok()?
 }
 
 pub fn bearer(headers: &HeaderMap) -> Option<&str> {

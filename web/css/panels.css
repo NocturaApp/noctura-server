@@ -27,7 +27,15 @@
 }
 .panel h2 { margin-top: 20px; }
 .panel .episodes { max-width: none; gap: 0; }
-.panel .episodes > .row { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.panel .episodes > .row, .panel .episodes > .file { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.panel .episodes > .file > .row { margin: 0; }
+/* Limitele unui cont, deschise sub rândul lui. */
+.limits { padding: 6px 0 4px 170px; }
+.limits .row { margin: 8px 0; }
+.limits input[type="number"] { width: 140px; }
+.tick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.tick input { width: 18px; height: 18px; accent-color: var(--accent); }
+@media (max-width: 700px) { .limits { padding-left: 0; } }
 .who { min-width: 160px; font-weight: 700; }
 .journal { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 15px; border-left: 2px solid var(--line); padding-left: 16px; }
 .journal div { position: relative; padding: 4px 0; }

@@ -3,7 +3,7 @@
 //! cont stă în biblioteca lui (vezi `user_library.rs`), nu aici. Tot aici stau
 //! și sesiunile de login (vezi `sessions.rs`), rolul contului (`account_roles.rs`)
 //! jurnalul schimbărilor din bibliotecă (`journal.rs`), invitațiile (`invites.rs`)
-//! și linkurile pentru invitați (`shares.rs`).
+//! linkurile pentru invitați (`shares.rs`), bibliotecile și limitele (`limits.rs`).
 
 use std::path::Path;
 
@@ -14,7 +14,7 @@ use crate::account_roles::{add_role_column, role_of};
 use crate::password::{hash, verify};
 use crate::roles::Role;
 use crate::rules::{Refused, check};
-use crate::{addon_tokens, invites, journal, own_progress, sessions, shares};
+use crate::{addon_tokens, invites, journal, limits, own_progress, sessions, shares};
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS accounts (
     id             INTEGER PRIMARY KEY,
@@ -58,6 +58,7 @@ impl Accounts {
         conn.execute_batch(own_progress::SCHEMA)?;
         conn.execute_batch(invites::SCHEMA)?;
         conn.execute_batch(shares::SCHEMA)?;
+        conn.execute_batch(limits::SCHEMA)?;
         Ok(Accounts { conn })
     }
 
@@ -99,6 +100,10 @@ impl Accounts {
             "DELETE FROM addon_tokens WHERE account_id = ?1",
             params![id],
         )?;
+        for table in ["limits", "library_access", "owned"] {
+            let sql = format!("DELETE FROM {table} WHERE account_id = ?1");
+            self.conn.execute(&sql, params![id])?;
+        }
         self.conn
             .execute("DELETE FROM accounts WHERE id = ?1", params![id])?;
         Ok(())

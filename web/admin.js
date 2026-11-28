@@ -1,6 +1,7 @@
 // Pagina „Conturi”, doar pentru administratori: fiecare cont cu rolul lui, o
 // parolă nouă, ștergerea, un cont nou (admin_forms.js), invitațiile și linkurile
-// pentru invitați (admin_invites.js) și jurnalul schimbărilor.
+// pentru invitați (admin_invites.js), bibliotecile și limitele (admin_limits.js)
+// și jurnalul schimbărilor.
 // Serverul verifică rolul la fiecare cerere; butonul din antet e doar o scurtătură.
 
 "use strict";
@@ -15,7 +16,8 @@ async function showAdmin() {
   const made = make("div");
   const links = make("div", { className: "episodes", id: "links" });
   const panel = (title, ...inside) => make("section", { className: "panel" }, [make("h2", { textContent: t(title) }), ...inside]);
-  show(back, panel("accounts", rows, newAccountForm(note), note),
+  await loadLibraries();
+  show(back, panel("accounts", rows, newAccountForm(note), note), panel("libraries", librariesPanel(note)),
     panel("links", inviteForm(made, note), made, links), panel("journal", lines));
   await drawAccounts(rows, note);
   await drawLinks(links, note);
@@ -38,7 +40,10 @@ function accountRow(account, note) {
   const password = make("button", { className: "quiet", textContent: t("newPassword") });
   password.onclick = () => password.replaceWith(passwordForm(account, note));
   const remove = make("button", { className: "quiet", textContent: t("remove"), onclick: () => removeAccount(account, note) });
-  return make("div", { className: "row" }, [make("span", { className: "who", textContent: account.name }), choice, password, remove]);
+  const place = make("div");
+  const limits = make("button", { className: "quiet", textContent: t("limits"), onclick: () => openLimits(account, place, note) });
+  const row = make("div", { className: "row" }, [make("span", { className: "who", textContent: account.name }), choice, password, limits, remove]);
+  return make("div", { className: "file" }, [row, place]);
 }
 
 function roleChoice(role) {

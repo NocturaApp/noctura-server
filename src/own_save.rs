@@ -25,7 +25,12 @@ pub async fn save_progress(
         return StatusCode::UNAUTHORIZED;
     };
     let finite = position.position.is_finite() && position.duration.is_finite();
-    if !finite || state.media.shelf.get().file(&position.id).is_none() {
+    if !finite
+        || state
+            .catalog_for(Some(&account))
+            .file(&position.id)
+            .is_none()
+    {
         return StatusCode::NOT_FOUND;
     }
     let spot = Spot {

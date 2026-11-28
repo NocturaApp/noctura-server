@@ -8,6 +8,8 @@
 let films = [];
 let own = [];
 let role = "";
+// Ce are voie contul pe lângă rol (descărcare, partajare); tot serverul decide.
+let limits = {};
 
 // Doar o scurtătură: serverul verifică rolul la fiecare cerere care schimbă ceva.
 const canEdit = () => role === "administrator" || role === "editor";
@@ -45,6 +47,7 @@ async function loadFilms() {
   const body = await answer.json();
   films = body.films;
   role = body.role;
+  limits = body.limits || {};
   const shelf = await fetch("/api/shelf");
   own = shelf.ok ? await shelf.json() : [];
   const who = document.getElementById("who");

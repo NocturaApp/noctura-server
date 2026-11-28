@@ -3,7 +3,7 @@
 //! și administratori (verificat la fiecare cerere, ca în `upload_routes.rs`).
 
 use axum::Router;
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 
 use crate::own_delete::delete_file;
 use crate::own_list::shelf;
@@ -13,6 +13,7 @@ use crate::own_save::save_progress;
 use crate::own_subtitles::{add_subtitle, list_subtitles, one_subtitle};
 use crate::probe_route::check_file;
 use crate::state::State;
+use crate::title_rule_route::set_rule;
 
 pub fn own_routes() -> Router<State> {
     Router::new()
@@ -26,4 +27,5 @@ pub fn own_routes() -> Router<State> {
         )
         .route("/api/media/{id}/subtitles/{number}", get(one_subtitle))
         .route("/api/media/{id}/check", get(check_file))
+        .route("/api/media/{id}/rule", put(set_rule))
 }

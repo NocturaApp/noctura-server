@@ -6,7 +6,7 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 
-use crate::addon_access::access;
+use crate::addon_access::{access, viewer};
 use crate::addon_routes::Wanted;
 use crate::media_scan::Found;
 use crate::own_subtitles::vtt_of;
@@ -46,7 +46,11 @@ pub async fn subtitle(
         .strip_suffix(".vtt")
         .and_then(|n| n.parse().ok())
     {
-        Some(number) => vtt_of(&state, &wanted.id, number),
+        Some(number) => {
+            let catalog = state
+                .catalog_for(viewer(&state, wanted.token.as_deref(), request.headers()).as_ref());
+            vtt_of(&catalog, &wanted.id, number)
+        }
         None => StatusCode::NOT_FOUND.into_response(),
     }
 }

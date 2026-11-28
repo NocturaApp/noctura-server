@@ -1,7 +1,8 @@
 // Filmele și serialele serverului (din folder sau S3). Pagina unui titlu arată
 // fișierele lui; editorii pot alege alt titlu din Cinemeta („Nu e ăsta?”) și pot
 // șterge un fișier, îi pot pune o subtitrare (subtitles.js) sau îl pot da
-// cuiva fără cont, printr-un link (people.js). Serverul verifică rolul oricum, la fiecare cerere.
+// cuiva fără cont, printr-un link (people.js), și îl pot pune într-o bibliotecă
+// (title_rule.js). Cine are voie îl poate descărca. Serverul verifică oricum, la fiecare cerere.
 
 "use strict";
 
@@ -26,6 +27,7 @@ function showTitle(title) {
     const other = make("button", { className: "quiet", textContent: t("other") });
     other.onclick = () => searchOther(search, { kind: title.kind, title: title.name }, (meta) => rematch(title, meta, note), false);
     about.append(make("div", { className: "row" }, [other]), search);
+    loadLibraries().then(() => about.insertBefore(ruleForm(title, note), note));
   }
   show(back, withBackdrop(make("div", { className: "upload title" }, [poster, about]), title.poster));
 }
@@ -34,14 +36,16 @@ function fileRow(title, file, note) {
   const size = file.size >= 1e9 ? `${(file.size / 1e9).toFixed(1)} GB` : `${Math.ceil(file.size / 1e6)} MB`;
   const label = [episodeName(file), size, minutesLeft(file)].filter((part) => part).join(" · ");
   const playButton = make("button", { className: "quiet play", onclick: () => play(title, file) }, [label]);
+  const download = make("a", { className: "button quiet", href: `/api/media/${file.id}?download=1`, textContent: t("download") });
+  const mine = limits.can_download ? [playButton, download] : [playButton];
   if (!canEdit()) {
-    return playButton;
+    return make("div", { className: "row" }, mine);
   }
   const remove = make("button", { className: "quiet", textContent: t("remove"), onclick: () => removeFile(title, file, note) });
   const share = make("button", { className: "quiet", textContent: t("share"), onclick: () => shareFile(file, note) });
   const codecs = make("div");
   checkFile(file, codecs);
-  const row = make("div", { className: "row" }, [playButton, subtitleButton(file, note), share, remove]);
+  const row = make("div", { className: "row" }, [...mine, subtitleButton(file, note), ...(limits.can_share ? [share] : []), remove]);
   return make("div", { className: "file" }, [row, codecs]);
 }
 

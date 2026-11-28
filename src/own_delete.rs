@@ -20,7 +20,7 @@ pub async fn delete_file(
         Ok(account) => account,
         Err(status) => return status.into_response(),
     };
-    let catalog = state.media.shelf.get();
+    let catalog = state.catalog_for(Some(&account));
     let Some(found) = catalog.file(&id) else {
         return StatusCode::NOT_FOUND.into_response();
     };
@@ -34,6 +34,9 @@ pub async fn delete_file(
         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
     }
     state.note(&account, "delete", &found.path);
+    if let Some(accounts) = state.accounts() {
+        let _ = accounts.disown(&found.path);
+    }
     state.media.shelf.wake();
     StatusCode::NO_CONTENT.into_response()
 }

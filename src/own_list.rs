@@ -1,7 +1,9 @@
 //! `GET /api/shelf`: filmele și serialele serverului (din folder și din S3), pentru
 //! pagina web, pentru orice cont logat. Titlurile cu același id (de pildă „Sintel”
 //! și „Sintel 2010”) apar o dată, cu toate fișierele lor; episoadele, în ordine.
-//! Fiecare fișier vine cu „unde ai rămas” al contului (`own_progress.rs`).
+//! Fiecare fișier vine cu „unde ai rămas” al contului (`own_progress.rs`), iar
+//! fiecare titlu cu biblioteca și vârsta lui (`title_rules.rs`). Contul vede doar
+//! ce are voie (`sight.rs`).
 
 use std::collections::HashMap;
 
@@ -14,6 +16,9 @@ use serde::Serialize;
 use crate::catalog::{Catalog, Shown};
 use crate::own_progress::Spot;
 use crate::state::State;
+use crate::title_rules::{Rule, top_folder};
+
+type Rules = HashMap<String, Rule>;
 
 #[derive(Serialize)]
 pub struct Title {
@@ -22,6 +27,8 @@ pub struct Title {
     name: String,
     year: Option<u16>,
     poster: String,
+    library: Option<i64>,
+    age: Option<u8>,
     files: Vec<File>,
 }
 
@@ -42,8 +49,12 @@ pub async fn shelf(Shared(state): Shared<State>, headers: HeaderMap) -> Response
     let (Some(account), Some(accounts)) = (state.user(&headers), state.accounts()) else {
         return StatusCode::UNAUTHORIZED.into_response();
     };
-    match accounts.spots(account.id) {
-        Ok(spots) => Json(titles(&state.media.shelf.get(), &spots)).into_response(),
+    let catalog = state.catalog_for(Some(&account));
+    match accounts
+        .spots(account.id)
+        .and_then(|s| Ok((s, accounts.title_rules()?)))
+    {
+        Ok((spots, rules)) => Json(titles(&catalog, &spots, &rules)).into_response(),
         Err(error) => {
             eprintln!("noctura-server: nu pot citi pozițiile: {error:#}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
@@ -51,7 +62,7 @@ pub async fn shelf(Shared(state): Shared<State>, headers: HeaderMap) -> Response
     }
 }
 
-fn titles(catalog: &Catalog, spots: &HashMap<String, Spot>) -> Vec<Title> {
+fn titles(catalog: &Catalog, spots: &HashMap<String, Spot>, rules: &Rules) -> Vec<Title> {
     let mut titles: Vec<Title> = Vec::new();
     for shown in &catalog.titles {
         let files = files_of(catalog, shown, spots);
@@ -60,7 +71,7 @@ fn titles(catalog: &Catalog, spots: &HashMap<String, Spot>) -> Vec<Title> {
             .find(|t| t.kind == shown.kind && t.id == shown.id)
         {
             Some(title) => title.files.extend(files),
-            None => titles.push(title_of(shown, files)),
+            None => titles.push(title_of(catalog, shown, files, rules)),
         }
     }
     for title in &mut titles {
@@ -72,13 +83,18 @@ fn titles(catalog: &Catalog, spots: &HashMap<String, Spot>) -> Vec<Title> {
     titles
 }
 
-fn title_of(shown: &Shown, files: Vec<File>) -> Title {
+/// Regula titlului e a folderului primului lui fișier.
+fn title_of(catalog: &Catalog, shown: &Shown, files: Vec<File>, rules: &Rules) -> Title {
+    let path = &catalog.files[shown.entries[0].file].path;
+    let rule = rules.get(top_folder(path)).copied().unwrap_or_default();
     Title {
         id: shown.id.clone(),
         kind: shown.kind,
         name: shown.name.clone(),
         year: shown.year,
         poster: shown.poster.clone(),
+        library: rule.library,
+        age: rule.age,
         files,
     }
 }

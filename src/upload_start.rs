@@ -25,9 +25,10 @@ pub async fn start_upload(
     headers: HeaderMap,
     Json(wanted): Json<Wanted>,
 ) -> Response {
-    if let Err(status) = state.editor(&headers) {
-        return status.into_response();
-    }
+    let account = match state.editor(&headers) {
+        Ok(account) => account,
+        Err(status) => return status.into_response(),
+    };
     let folder = match upload_folder(&state) {
         Ok(folder) => folder,
         Err(refused) => return refused.into_response(),
@@ -35,6 +36,12 @@ pub async fn start_upload(
     let Some(path) = clean_path(&wanted.path).filter(|_| wanted.size > 0) else {
         return (StatusCode::UNPROCESSABLE_ENTITY, "not-video").into_response();
     };
+    if let Some(Err(refused)) = state
+        .accounts()
+        .map(|a| a.check_quota(account.id, wanted.size))
+    {
+        return refused.into_response();
+    }
     match new_upload(&folder, path, wanted.size) {
         Ok(id) => Json(json!({ "id": id })).into_response(),
         Err(error) => {

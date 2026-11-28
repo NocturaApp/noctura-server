@@ -12,6 +12,7 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 
+use crate::catalog::Catalog;
 use crate::media_scan::Place;
 use crate::state::State;
 use crate::subtitles_find::{new_path, sidecars};
@@ -35,10 +36,10 @@ pub async fn list_subtitles(
     Query(key): Query<Key>,
     headers: HeaderMap,
 ) -> Response {
-    if state.player(&headers, key.t.as_deref()).is_none() {
+    let Some(account) = state.player(&headers, key.t.as_deref()) else {
         return StatusCode::UNAUTHORIZED.into_response();
-    }
-    let Some(found) = state.media.shelf.get().file(&id).cloned() else {
+    };
+    let Some(found) = state.catalog_for(Some(&account)).file(&id).cloned() else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let mut listed = Vec::new();
@@ -58,15 +59,15 @@ pub async fn one_subtitle(
     Query(key): Query<Key>,
     headers: HeaderMap,
 ) -> Response {
-    if state.player(&headers, key.t.as_deref()).is_none() {
+    let Some(account) = state.player(&headers, key.t.as_deref()) else {
         return StatusCode::UNAUTHORIZED.into_response();
-    }
-    vtt_of(&state, &id, number)
+    };
+    vtt_of(&state.catalog_for(Some(&account)), &id, number)
 }
 
 /// Și pentru add-on (`addon_subtitles.rs`), după verificarea lui.
-pub fn vtt_of(state: &State, id: &str, number: usize) -> Response {
-    let Some(found) = state.media.shelf.get().file(id).cloned() else {
+pub fn vtt_of(catalog: &Catalog, id: &str, number: usize) -> Response {
+    let Some(found) = catalog.file(id).cloned() else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let Some(sidecar) = sidecars(&found).into_iter().nth(number) else {
@@ -95,7 +96,7 @@ pub async fn add_subtitle(
     if !short {
         return (StatusCode::UNPROCESSABLE_ENTITY, "bad-lang").into_response();
     }
-    let Some(found) = state.media.shelf.get().file(&id).cloned() else {
+    let Some(found) = state.catalog_for(Some(&account)).file(&id).cloned() else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let Place::Disk(video) = &found.place else {

@@ -5,7 +5,8 @@
 use axum::Router;
 use axum::routing::{get, post};
 
-use crate::fetch_start::{progress, start_fetch};
+use crate::fetch_progress::progress;
+use crate::fetch_start::start_fetch;
 use crate::state::State;
 use crate::upload_piece::put_piece;
 use crate::upload_preview::preview;

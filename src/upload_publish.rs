@@ -78,6 +78,9 @@ pub async fn publish(
     match moved {
         Ok(Moved::Done) => {
             state.note(&account, "publish", &relative);
+            if let Some(accounts) = state.accounts() {
+                let _ = accounts.own(&relative, account.id, upload.ticket.size);
+            }
             state.media.shelf.wake();
             Json(json!({ "path": relative })).into_response()
         }

@@ -14,7 +14,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use serde::Deserialize;
 
-use crate::addon_access::access;
+use crate::addon_access::{access, viewer};
 use crate::addon_json::{Meta, Metas};
 use crate::addon_login::{addon_login, addon_logout};
 use crate::addon_manifest::{MOVIES, SERIES, manifest};
@@ -82,7 +82,7 @@ async fn catalog(
         ("series", Some(SERIES)) => "series",
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
-    let catalog = state.media.shelf.get();
+    let catalog = state.catalog_for(viewer(&state, wanted.token.as_deref(), &headers).as_ref());
     let metas: Vec<Meta> = catalog.of_kind(kind).into_iter().map(preview).collect();
     Json(Metas { metas }).into_response()
 }

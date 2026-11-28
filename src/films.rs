@@ -10,6 +10,7 @@ use axum::response::{IntoResponse, Response};
 use noctura_library::{Known, Library};
 use serde::Serialize;
 
+use crate::limits::Limits;
 use crate::roles::Role;
 use crate::state::State;
 use crate::user_library;
@@ -39,6 +40,8 @@ pub struct File {
 pub struct Answer {
     user: String,
     role: Role,
+    /// Ce poate face contul în pagină (partaja, descărca), ca butoanele să se vadă.
+    limits: Limits,
     films: Vec<Film>,
 }
 
@@ -50,6 +53,10 @@ pub async fn films(Shared(state): Shared<State>, headers: HeaderMap) -> Response
         Ok(films) => Json(Answer {
             user: account.name,
             role: account.role,
+            limits: state
+                .accounts()
+                .and_then(|accounts| accounts.limits(account.id).ok())
+                .unwrap_or_default(),
             films,
         })
         .into_response(),
