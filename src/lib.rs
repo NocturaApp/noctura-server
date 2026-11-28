@@ -101,6 +101,10 @@ mod sessions;
 #[cfg(test)]
 mod sessions_tests;
 mod settings;
+mod setup;
+mod setup_place;
+#[cfg(test)]
+mod setup_tests;
 mod share_admin;
 mod shares;
 mod shelf;

@@ -41,7 +41,9 @@ async function loadFilms() {
     return;
   }
   if (answer.status === 401) {
-    showLogin();
+    // Un server fără niciun cont pornește cu asistentul (setup.js).
+    const setup = await fetch("/api/setup").then((reply) => reply.json()).catch(() => ({}));
+    setup.needed ? showSetup(setup) : showLogin();
     return;
   }
   const body = await answer.json();

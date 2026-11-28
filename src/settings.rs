@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// Portul add-on-ului Stremio, ascultat doar pe 127.0.0.1 (vezi `addon_listen.rs`).
 pub const ADDON_PORT: u16 = 8788;
@@ -21,7 +21,8 @@ pub struct Settings {
     pub addon: AddonSettings,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+/// `Serialize` pentru asistentul de la prima pornire, care scrie fișierul (`setup_place.rs`).
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct S3Settings {
     /// De exemplu `https://s3.eu-west-1.amazonaws.com` sau adresa R2, B2, MinIO.

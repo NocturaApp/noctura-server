@@ -17,6 +17,13 @@ cargo run --release -- --port 8787
 
 Then open `http://<this computer's address>:8787` on another device.
 
+A server with no accounts yet opens with a short setup in the browser instead
+(skip `add-user`): make the administrator account and, if the settings file doesn't
+say so already, choose where the movies live (a folder, which is created if
+missing, or an S3 bucket, tried before it's saved). The choice goes into
+`server/noctura-server.toml` and is read at the next start. Once the first account
+exists, the setup is gone for good.
+
 Options: `--data DIR`, `--cache DIR`, and `--vpn INTERFACE [--kill-switch]` or
 `--proxy socks5://…` to keep the torrent traffic private. Other commands:
 `set-role NAME ROLE`, `set-password NAME`, `remove-user NAME`, `users`, and

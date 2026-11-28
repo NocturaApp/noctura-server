@@ -26,6 +26,17 @@ Object.assign(WORDS.ro, {
   "no-download": "Contul nu are voie să descarce.",
   "do-library": "a făcut biblioteca", "do-remove-library": "a șters biblioteca",
   "do-limits": "a schimbat limitele lui", "do-rule": "a pus biblioteca și vârsta pentru",
+  welcome: "Bun venit în Noctura", setupHelp: "Fă contul de administrator. Tu vei face apoi conturile celorlalți, din „Conturi”.",
+  passwordAgain: "Parola, încă o dată", passwordsDiffer: "Parolele nu se potrivesc.", setUp: "Pornește serverul",
+  checking: "Verific…", continue: "Mai departe", setUpDone: "Gata!",
+  restartToRead: "Repornește serverul ca să citească filmele din locul ales. Contul tău merge de acum.",
+  wherePlace: "Unde stau filmele și serialele?", "place-folder": "Într-un folder de pe server",
+  "place-s3": "Într-un bucket S3 (AWS, R2, B2, MinIO)", "place-later": "Aleg mai târziu",
+  "s3-endpoint": "Adresa (https://…)", "s3-region": "Regiunea (de pildă eu-west-1)", "s3-bucket": "Bucketul",
+  "s3-prefix": "Prefix (opțional)", "s3-access_key": "Access key", "s3-secret_key": "Secret key",
+  "bad-folder": "Folderul trebuie dat cu calea întreagă (/…) și să se poată face.",
+  "bad-s3": "Bucketul nu răspunde cu datele astea.", "set-up": "Serverul are deja un administrator.",
+  "do-setup": "a pornit serverul",
 });
 
 Object.assign(WORDS.en, {
@@ -51,4 +62,15 @@ Object.assign(WORDS.en, {
   "no-download": "The account isn't allowed to download.",
   "do-library": "made the library", "do-remove-library": "removed the library",
   "do-limits": "changed the limits of", "do-rule": "set the library and age for",
+  welcome: "Welcome to Noctura", setupHelp: "Make the administrator account. You'll make everyone else's accounts later, from Accounts.",
+  passwordAgain: "Password, once more", passwordsDiffer: "The passwords don't match.", setUp: "Start the server",
+  checking: "Checking…", continue: "Continue", setUpDone: "Done!",
+  restartToRead: "Restart the server so it reads the movies from the chosen place. Your account works already.",
+  wherePlace: "Where do the movies and series live?", "place-folder": "In a folder on the server",
+  "place-s3": "In an S3 bucket (AWS, R2, B2, MinIO)", "place-later": "I'll choose later",
+  "s3-endpoint": "Address (https://…)", "s3-region": "Region (e.g. eu-west-1)", "s3-bucket": "Bucket",
+  "s3-prefix": "Prefix (optional)", "s3-access_key": "Access key", "s3-secret_key": "Secret key",
+  "bad-folder": "Give the folder's full path (/…), one the server can create.",
+  "bad-s3": "The bucket doesn't answer with these details.", "set-up": "The server already has an administrator.",
+  "do-setup": "set up the server",
 });

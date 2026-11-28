@@ -18,6 +18,7 @@ use crate::own_routes::own_routes;
 use crate::pages::{index, script, style};
 use crate::people_routes::people_routes;
 use crate::progress::progress;
+use crate::setup::{setup, setup_needed};
 use crate::state::State;
 use crate::stream::stream;
 use crate::upload_routes::upload_routes;
@@ -29,6 +30,7 @@ pub fn routes(state: State) -> Router {
         .route("/css/{name}", get(style))
         .route("/api/login", post(login))
         .route("/api/logout", post(logout))
+        .route("/api/setup", get(setup_needed).post(setup))
         .route("/api/play-key", post(play_key))
         .route("/api/films", get(films))
         .route("/api/progress", post(progress))

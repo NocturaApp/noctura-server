@@ -46,3 +46,9 @@
 .file .note, .file .warn { padding-left: 4px; }
 .fetch { max-width: 920px; margin-top: 18px; }
 .fetch input { flex: 1; min-width: 220px; }
+/* Asistentul de la prima pornire: același card ca login-ul, puțin mai lat. */
+.setup { max-width: 460px; }
+.setup::before { display: none; }
+.setup h2 { margin: 0; justify-content: center; }
+.setup-place, .setup-s3 { display: flex; flex-direction: column; gap: 10px; }
+.setup-place label { font-weight: 700; margin-top: 6px; }
