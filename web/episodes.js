@@ -5,7 +5,7 @@
 function showEpisodes(film) {
   const back = make("button", { className: "quiet", textContent: t("back"), onclick: showList });
   const list = film.files.map((file) =>
-    make("button", { className: "quiet", onclick: () => play(film, file) }, [episodeLine(file)]),
+    make("button", { className: "quiet play", onclick: () => play(film, file) }, [episodeLine(file)]),
   );
   show(back, make("h2", { textContent: film.name }), make("div", { className: "episodes" }, list));
 }

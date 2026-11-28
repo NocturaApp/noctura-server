@@ -14,9 +14,9 @@ async function showAdmin() {
   const lines = make("div", { className: "journal" });
   const made = make("div");
   const links = make("div", { className: "episodes", id: "links" });
-  show(back, make("h2", { textContent: t("accounts") }), rows, newAccountForm(note), note,
-    make("h2", { textContent: t("links") }), inviteForm(made, note), made, links,
-    make("h2", { textContent: t("journal") }), lines);
+  const panel = (title, ...inside) => make("section", { className: "panel" }, [make("h2", { textContent: t(title) }), ...inside]);
+  show(back, panel("accounts", rows, newAccountForm(note), note),
+    panel("links", inviteForm(made, note), made, links), panel("journal", lines));
   await drawAccounts(rows, note);
   await drawLinks(links, note);
   await drawJournal(lines);

@@ -27,13 +27,13 @@ function showTitle(title) {
     other.onclick = () => searchOther(search, { kind: title.kind, title: title.name }, (meta) => rematch(title, meta, note), false);
     about.append(make("div", { className: "row" }, [other]), search);
   }
-  show(back, make("div", { className: "upload" }, [poster, about]));
+  show(back, withBackdrop(make("div", { className: "upload title" }, [poster, about]), title.poster));
 }
 
 function fileRow(title, file, note) {
   const size = file.size >= 1e9 ? `${(file.size / 1e9).toFixed(1)} GB` : `${Math.ceil(file.size / 1e6)} MB`;
   const label = [episodeName(file), size, minutesLeft(file)].filter((part) => part).join(" · ");
-  const playButton = make("button", { className: "quiet", onclick: () => play(title, file) }, [label]);
+  const playButton = make("button", { className: "quiet play", onclick: () => play(title, file) }, [label]);
   if (!canEdit()) {
     return playButton;
   }

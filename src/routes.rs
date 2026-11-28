@@ -26,7 +26,7 @@ pub fn routes(state: State) -> Router {
     Router::new()
         .route("/", get(index))
         .route("/js/{name}", get(script))
-        .route("/style.css", get(style))
+        .route("/css/{name}", get(style))
         .route("/api/login", post(login))
         .route("/api/logout", post(logout))
         .route("/api/play-key", post(play_key))

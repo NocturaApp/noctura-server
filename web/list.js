@@ -7,6 +7,10 @@
 function showList() {
   const parts = [];
   const started = startedFiles();
+  const top = hero(started);
+  if (top) {
+    parts.push(top);
+  }
   if (started.length > 0) {
     parts.push(make("h2", { textContent: t("continue") }));
     parts.push(make("div", { className: "grid" }, started.map(([film, file]) => fileCard(film, file))));

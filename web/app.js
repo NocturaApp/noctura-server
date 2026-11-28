@@ -47,7 +47,9 @@ async function loadFilms() {
   role = body.role;
   const shelf = await fetch("/api/shelf");
   own = shelf.ok ? await shelf.json() : [];
-  document.getElementById("who").textContent = body.user;
+  const who = document.getElementById("who");
+  who.textContent = body.user;
+  who.dataset.initial = body.user.charAt(0).toUpperCase();
   document.getElementById("logout").hidden = false;
   const add = document.getElementById("add");
   add.textContent = t("add");

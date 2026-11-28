@@ -1,0 +1,36 @@
+/* Paginile de lucru: „Adaugă” (zona de tras fișiere și rândurile încărcărilor) și
+   „Conturi” (panouri cu conturile, invitațiile și jurnalul ca o cronologie). */
+.drop {
+  border: 2px dashed rgba(255, 255, 255, 0.16); border-radius: 20px; padding: 46px 20px;
+  text-align: center; color: var(--muted); background: rgba(18, 24, 41, 0.5); transition: all 0.15s ease;
+}
+.drop::before { content: "⤒"; display: block; font-size: 38px; color: var(--accent); margin-bottom: 8px; }
+.drop.over { border-color: var(--accent); color: var(--text); background: rgba(255, 122, 89, 0.08); }
+.uploads { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; max-width: 920px; }
+.upload {
+  display: flex; gap: 20px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px;
+}
+.upload img, .upload .blank {
+  width: 110px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; flex: none;
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+}
+.upload .about { flex: 1; min-width: 0; }
+.upload .name { font-weight: 700; overflow-wrap: anywhere; }
+.upload .note { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; margin: 4px 0; }
+.upload .bar { margin: 8px 0; border-radius: 2px; }
+.upload h2 { margin-top: 0; font-size: clamp(24px, 3vw, 34px); }
+.upload .episodes .row { margin: 0; }
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  padding: 6px 24px 20px; margin: 22px 0; max-width: 980px; box-shadow: var(--shadow);
+}
+.panel h2 { margin-top: 20px; }
+.panel .episodes { max-width: none; gap: 0; }
+.panel .episodes > .row { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.who { min-width: 160px; font-weight: 700; }
+.journal { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 15px; border-left: 2px solid var(--line); padding-left: 16px; }
+.journal div { position: relative; padding: 4px 0; }
+.journal div::before {
+  content: ""; position: absolute; left: -21px; top: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+}

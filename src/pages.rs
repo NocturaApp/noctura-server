@@ -15,8 +15,15 @@ pub async fn index() -> Response {
     page(HTML, include_str!("../web/index.html"))
 }
 
-pub async fn style() -> Response {
-    page(CSS, include_str!("../web/style.css"))
+/// `/css/{nume}`: foaia de stil, în trei bucăți (baza, lista de filme, panourile).
+pub async fn style(Path(name): Path<String>) -> Response {
+    let text = match name.as_str() {
+        "base.css" => include_str!("../web/css/base.css"),
+        "shelf.css" => include_str!("../web/css/shelf.css"),
+        "panels.css" => include_str!("../web/css/panels.css"),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    page(CSS, text)
 }
 
 /// `/js/{nume}`: doar scripturile de mai jos, după nume.
@@ -25,6 +32,7 @@ pub async fn script(Path(name): Path<String>) -> Response {
         "words.js" => include_str!("../web/words.js"),
         "login.js" => include_str!("../web/login.js"),
         "list.js" => include_str!("../web/list.js"),
+        "hero.js" => include_str!("../web/hero.js"),
         "episodes.js" => include_str!("../web/episodes.js"),
         "player.js" => include_str!("../web/player.js"),
         "subtitles.js" => include_str!("../web/subtitles.js"),

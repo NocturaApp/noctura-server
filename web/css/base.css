@@ -1,0 +1,82 @@
+/* Baza paginii: aceleași culori ca aplicația (bleumarin adânc, accent coral),
+   litere mari, ca pagina să se citească și pe un televizor. Antetul stă sus la
+   derulare; butoanele și câmpurile au aceeași formă peste tot. */
+:root {
+  --bg: #080b14;
+  --surface: #121829;
+  --surface-2: #1a2238;
+  --text: #f4f6fb;
+  --muted: #9aa5bf;
+  --accent: #ff7a59;
+  --accent-2: #ffb07a;
+  --line: rgba(255, 255, 255, 0.08);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font: 17px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 15% -10%, rgba(255, 122, 89, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(90, 110, 255, 0.10), transparent 60%), var(--bg);
+  background-attachment: fixed;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px clamp(16px, 4vw, 44px);
+  background: rgba(8, 11, 20, 0.72);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.logo { display: flex; align-items: center; gap: 10px; flex: 1; font-weight: 800; font-size: 24px; color: var(--accent); }
+.mark { width: 30px; height: 30px; }
+#who:not(:empty) { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; }
+#who:not(:empty)::before {
+  content: attr(data-initial);
+  display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--surface-2); color: var(--accent); font-weight: 800;
+}
+main { padding: 8px clamp(16px, 4vw, 44px) 70px; max-width: 1500px; margin: 0 auto; }
+h2 { display: flex; align-items: center; gap: 10px; font-size: 21px; margin: 34px 0 16px; }
+main > h2::before, .panel > h2::before { content: ""; width: 4px; height: 20px; border-radius: 2px; background: var(--accent); }
+button, .button {
+  font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 20px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #1a0d08;
+  cursor: pointer; text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+button:hover, .button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255, 122, 89, 0.3); }
+button.quiet { background: var(--surface-2); color: var(--text); font-weight: 600; border: 1px solid var(--line); }
+button.quiet:hover { background: #232c46; box-shadow: none; }
+button:focus-visible, .card:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+input, select {
+  font: inherit; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); transition: border-color 0.15s ease;
+}
+input:focus, select:focus { outline: none; border-color: var(--accent); }
+.error { color: var(--accent); min-height: 1.4em; }
+.muted { color: var(--muted); }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+.link { word-break: break-all; color: var(--muted); font-size: 14px; font-family: ui-monospace, Menlo, monospace; }
+/* Login, înscriere: un card în mijlocul ecranului. */
+form.login {
+  max-width: 400px; margin: 12vh auto; display: flex; flex-direction: column; gap: 14px;
+  padding: 34px 30px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+form.login::before { content: "Noctura"; font-size: 26px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+/* Pe telefon antetul trece pe două rânduri, iar din cont rămâne doar inițiala. */
+@media (max-width: 640px) {
+  header { flex-wrap: wrap; gap: 8px; }
+  .logo { flex-basis: 100%; }
+  header button { padding: 8px 14px; font-size: 15px; }
+  #who:not(:empty) { font-size: 0; }
+  #who:not(:empty)::before { font-size: 15px; }
+}
