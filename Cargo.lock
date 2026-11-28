@@ -2010,7 +2010,7 @@ dependencies = [
 [[package]]
 name = "noctura-library"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura#4b60aab53560f725b4e101f28f6dc66035685549"
+source = "git+https://github.com/NocturaApp/noctura#9f85a4119fb39192471809c8dbef2b6c27ffa786"
 dependencies = [
  "anyhow",
  "dirs",
@@ -2043,7 +2043,7 @@ dependencies = [
 [[package]]
 name = "noctura-torrent"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura#4b60aab53560f725b4e101f28f6dc66035685549"
+source = "git+https://github.com/NocturaApp/noctura#9f85a4119fb39192471809c8dbef2b6c27ffa786"
 dependencies = [
  "anyhow",
  "axum",
