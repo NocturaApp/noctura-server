@@ -22,12 +22,14 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # Linux on Ubuntu 22.04: its older glibc means the program also runs on Debian 12
+  # and Raspberry Pi OS, not only on the newest systems.
   unix:
     strategy:
       matrix:
         include:
-          - { os: ubuntu-24.04, name: noctura-server-linux-x64 }
-          - { os: ubuntu-24.04-arm, name: noctura-server-linux-arm64 }
+          - { os: ubuntu-22.04, name: noctura-server-linux-x64 }
+          - { os: ubuntu-22.04-arm, name: noctura-server-linux-arm64 }
           - { os: macos-15, name: noctura-server-macos-arm64 }
     runs-on: ${{ matrix.os }}
     steps:
