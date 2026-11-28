@@ -180,6 +180,32 @@ owner shares it with other accounts or makes a link for people without an accoun
 (1, 7 or 30 days, with an optional password; it can be withdrawn). Photos stay in
 Noctura's web page: Stremio has no photo gallery.
 
+## Seeding on BitTorrent
+
+Off by default. When you turn it on, the server shares every film **from the folder**
+that is in no library on the public BitTorrent network. Anyone with the magnet link
+can download it, and other peers see the server's IP address. Only turn it on for
+films you have the right to share.
+
+```toml
+[seed]
+enabled = true
+port = 51413                      # open this port in your router; no UPnP
+trackers = []                     # optional; the DHT is always on
+```
+
+- The server makes a `.torrent` for each film once (it reads the whole file) and
+  keeps it in `server/torrents/`. A film that changes on disk gets a new torrent.
+- A film is seeded only when the file on disk is whole. If the file doesn't match
+  its torrent, the server drops it rather than download pieces over your file.
+- The title page shows **Magnet** and **.torrent** links for seeded films.
+- With `[addon] public_url = "https://…"`, torrents and magnets also carry a web
+  seed (BEP 19): `https://…/addon/seed/{id}/{name}`, so a client can download from
+  the server over HTTPS even with no peers. The Noctura app uses it as well.
+- Films in S3 aren't seeded: the server would have to read each one whole from the
+  bucket to make its torrent.
+- The setting is read at startup, so restart the server after you change it.
+
 ## License
 
 [GPL-3.0-or-later](LICENSE)

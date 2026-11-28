@@ -12,6 +12,7 @@ use crate::config::Config;
 use crate::cookie;
 use crate::live::Live;
 use crate::roles::Role;
+use crate::seeds::Seeds;
 use crate::shelf::Media;
 
 #[derive(Clone)]
@@ -24,6 +25,8 @@ pub struct State {
     pub local: reqwest::Client,
     /// Încercările de login merg pe rând (vezi `login.rs`).
     pub login_turn: Arc<tokio::sync::Mutex<()>>,
+    /// Filmele seed-uite acum (`seed_keep.rs`); goală fără `[seed] enabled`.
+    pub seeds: Seeds,
 }
 
 impl State {

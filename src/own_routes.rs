@@ -12,6 +12,7 @@ use crate::own_rematch::rematch;
 use crate::own_save::save_progress;
 use crate::own_subtitles::{add_subtitle, list_subtitles, one_subtitle};
 use crate::probe_route::check_file;
+use crate::seed_routes::torrent_file;
 use crate::state::State;
 use crate::title_rule_route::set_rule;
 
@@ -28,4 +29,5 @@ pub fn own_routes() -> Router<State> {
         .route("/api/media/{id}/subtitles/{number}", get(one_subtitle))
         .route("/api/media/{id}/check", get(check_file))
         .route("/api/media/{id}/rule", put(set_rule))
+        .route("/api/media/{id}/torrent", get(torrent_file))
 }

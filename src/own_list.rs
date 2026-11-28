@@ -43,6 +43,8 @@ pub struct File {
     position: f64,
     duration: f64,
     finished: bool,
+    /// Linkul magnet, doar dacă serverul seed-ează filmul (`seed_keep.rs`).
+    magnet: Option<String>,
 }
 
 pub async fn shelf(Shared(state): Shared<State>, headers: HeaderMap) -> Response {
@@ -54,7 +56,11 @@ pub async fn shelf(Shared(state): Shared<State>, headers: HeaderMap) -> Response
         .spots(account.id)
         .and_then(|s| Ok((s, accounts.title_rules()?)))
     {
-        Ok((spots, rules)) => Json(titles(&catalog, &spots, &rules)).into_response(),
+        Ok((spots, rules)) => {
+            let mut titles = titles(&catalog, &spots, &rules);
+            add_magnets(&state, &mut titles);
+            Json(titles).into_response()
+        }
         Err(error) => {
             eprintln!("noctura-server: nu pot citi pozițiile: {error:#}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
@@ -120,7 +126,16 @@ fn files_of(catalog: &Catalog, shown: &Shown, spots: &HashMap<String, Spot>) -> 
             position: spot.position,
             duration: spot.duration,
             finished: spot.finished(),
+            magnet: None,
         });
     }
     files
+}
+
+fn add_magnets(state: &State, titles: &mut [Title]) {
+    for title in titles {
+        for file in &mut title.files {
+            file.magnet = state.seeds.get(&file.id).map(|seeded| seeded.magnet);
+        }
+    }
 }

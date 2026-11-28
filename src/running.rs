@@ -20,6 +20,8 @@ use crate::config::Config;
 use crate::live::{IDLE, Live};
 use crate::routes::routes;
 use crate::s3::S3;
+use crate::seed_keep::keep_seeding;
+use crate::seeds::Seeds;
 use crate::settings::Settings;
 use crate::shelf::{Media, Shelf, keep_fresh};
 use crate::state::State;
@@ -52,6 +54,7 @@ pub fn start(config: Config) -> anyhow::Result<(Running, mpsc::UnboundedReceiver
         asks: asks.clone(),
         local: reqwest::Client::builder().no_proxy().build()?,
         login_turn: Arc::new(tokio::sync::Mutex::new(())),
+        seeds: Seeds::default(),
     };
     runtime.spawn(release_idle(state.live.clone(), asks.clone()));
     let mut addon_port = None;
@@ -59,6 +62,9 @@ pub fn start(config: Config) -> anyhow::Result<(Running, mpsc::UnboundedReceiver
         runtime.spawn(keep_fresh(media.clone()));
         let port = media.settings.addon.port;
         addon_port = Some(listen(&runtime, state.clone(), port)?);
+    }
+    if media.settings.seed.enabled && media.settings.folder.is_some() {
+        runtime.spawn(keep_seeding(state.clone()));
     }
     let app = routes(state).into_make_service_with_connect_info::<SocketAddr>();
     runtime.spawn(async move {

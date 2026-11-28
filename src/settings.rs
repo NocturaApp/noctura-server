@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+pub use crate::seed_settings::SeedSettings;
+
 /// Portul add-on-ului Stremio, ascultat doar pe 127.0.0.1 (vezi `addon_listen.rs`).
 pub const ADDON_PORT: u16 = 8788;
 pub const CINEMETA: &str = "https://v3-cinemeta.strem.io";
@@ -19,6 +21,9 @@ pub struct Settings {
     pub s3: Option<S3Settings>,
     #[serde(default)]
     pub addon: AddonSettings,
+    /// Seed-ul filmelor din folder în rețeaua BitTorrent; oprit dacă lipsește.
+    #[serde(default)]
+    pub seed: SeedSettings,
 }
 
 /// `Serialize` pentru asistentul de la prima pornire, care scrie fișierul (`setup_place.rs`).

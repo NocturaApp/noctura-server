@@ -118,6 +118,16 @@ mod running;
 mod s3;
 mod s3_relay;
 mod s3_write;
+mod seed_add;
+mod seed_keep;
+mod seed_make;
+mod seed_one;
+mod seed_routes;
+mod seed_session;
+mod seed_settings;
+#[cfg(test)]
+mod seed_tests;
+mod seeds;
 mod sessions;
 #[cfg(test)]
 mod sessions_tests;

@@ -43,6 +43,16 @@ impl Config {
         self.data.join("server").join("photos")
     }
 
+    /// Fișierele `.torrent` ale filmelor seed-uite, ținute minte (`seed_make.rs`).
+    pub fn torrents(&self) -> PathBuf {
+        self.data.join("server").join("torrents")
+    }
+
+    /// Folderul implicit al sesiunii de seed; filmele rămân unde sunt.
+    pub fn seed_folder(&self) -> PathBuf {
+        self.data.join("server").join("seed")
+    }
+
     pub fn accounts(&self) -> PathBuf {
         self.data.join("server").join("accounts.db")
     }

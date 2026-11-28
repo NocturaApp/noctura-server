@@ -21,12 +21,14 @@ use crate::addon_manifest::{MOVIES, SERIES, manifest};
 use crate::addon_meta::{meta, preview};
 use crate::addon_stream::{file, stream};
 use crate::addon_subtitles::subtitle;
+use crate::seed_routes::web_seed;
 use crate::state::State;
 
 pub fn addon_routes() -> Router<State> {
     let mut router = Router::new()
         .route("/addon/login", post(addon_login))
-        .route("/addon/logout", post(addon_logout));
+        .route("/addon/logout", post(addon_logout))
+        .route("/addon/seed/{id}/{name}", get(web_seed));
     for prefix in ["/addon", "/addon/{token}"] {
         router = router
             .route(&format!("{prefix}/manifest.json"), get(manifest_json))

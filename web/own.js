@@ -37,7 +37,7 @@ function fileRow(title, file, note) {
   const label = [episodeName(file), size, minutesLeft(file)].filter((part) => part).join(" · ");
   const playButton = make("button", { className: "quiet play", onclick: () => play(title, file) }, [label]);
   const download = make("a", { className: "button quiet", href: `/api/media/${file.id}?download=1`, textContent: t("download") });
-  const mine = limits.can_download ? [playButton, download] : [playButton];
+  const mine = [playButton, ...(limits.can_download ? [download] : []), ...torrentLinks(file)];
   if (!canEdit()) {
     return make("div", { className: "row" }, mine);
   }
@@ -47,6 +47,16 @@ function fileRow(title, file, note) {
   checkFile(file, codecs);
   const row = make("div", { className: "row" }, [...mine, subtitleButton(file, note), ...(limits.can_share ? [share] : []), remove]);
   return make("div", { className: "file" }, [row, codecs]);
+}
+
+// Doar filmele pe care serverul le seed-ează au magnet (`[seed]` în setări).
+function torrentLinks(file) {
+  if (!file.magnet) {
+    return [];
+  }
+  const magnet = make("a", { className: "button quiet", href: file.magnet, title: t("seedHelp"), textContent: "Magnet" });
+  const torrent = make("a", { className: "button quiet", href: `/api/media/${file.id}/torrent`, title: t("seedHelp"), textContent: ".torrent" });
+  return [magnet, torrent];
 }
 
 async function rematch(title, meta, note) {
