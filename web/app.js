@@ -10,6 +10,8 @@ let own = [];
 let role = "";
 // Ce are voie contul pe lângă rol (descărcare, partajare); tot serverul decide.
 let limits = {};
+// Numele contului logat, ca albumele altora să arate al cui sunt.
+let me = "";
 
 // Doar o scurtătură: serverul verifică rolul la fiecare cerere care schimbă ceva.
 const canEdit = () => role === "administrator" || role === "editor";
@@ -17,10 +19,11 @@ const canEdit = () => role === "administrator" || role === "editor";
 // La pornire: lista de filme, sau login-ul dacă nu ești logat.
 async function start() {
   document.documentElement.lang = LANG;
-  // Invitațiile și linkurile pentru invitați merg fără cont (people.js).
+  // Invitațiile și linkurile pentru invitați merg fără cont (people.js, album_link.js).
   const [, page, code] = location.pathname.split("/");
-  if (page === "join" || page === "watch") {
-    page === "join" ? showJoin(code) : showWatch(code);
+  const guest = { join: showJoin, watch: showWatch, album: showAlbumLink };
+  if (guest[page]) {
+    guest[page](code);
     return;
   }
   const logout = document.getElementById("logout");
@@ -54,12 +57,17 @@ async function loadFilms() {
   own = shelf.ok ? await shelf.json() : [];
   const who = document.getElementById("who");
   who.textContent = body.user;
+  me = body.user;
   who.dataset.initial = body.user.charAt(0).toUpperCase();
   document.getElementById("logout").hidden = false;
   const add = document.getElementById("add");
   add.textContent = t("add");
   add.onclick = showAdd;
   add.hidden = !canEdit();
+  const photos = document.getElementById("photos");
+  photos.textContent = t("photos");
+  photos.onclick = showAlbums;
+  photos.hidden = false;
   const accounts = document.getElementById("accounts");
   accounts.textContent = t("accounts");
   accounts.onclick = showAdmin;

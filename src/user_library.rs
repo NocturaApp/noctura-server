@@ -4,6 +4,7 @@
 use noctura_library::Library;
 
 use crate::accounts::Accounts;
+use crate::album_files::remove_album;
 use crate::config::Config;
 
 pub fn open(config: &Config, account_id: i64) -> anyhow::Result<Library> {
@@ -12,7 +13,12 @@ pub fn open(config: &Config, account_id: i64) -> anyhow::Result<Library> {
 
 /// Șterge contul cu tot cu biblioteca lui (și fișierele WAL ale SQLite).
 pub fn remove_account(config: &Config, account_id: i64) -> anyhow::Result<()> {
-    Accounts::open(&config.accounts())?.remove(account_id)?;
+    let accounts = Accounts::open(&config.accounts())?;
+    // Albumele contului pleacă odată cu el, cu tot cu poze: nu le mai vede nimeni.
+    for album_id in accounts.owned_albums(account_id)? {
+        remove_album(config, &accounts, album_id)?;
+    }
+    accounts.remove(account_id)?;
     let path = config.user_library(account_id);
     for suffix in ["", "-wal", "-shm"] {
         let file = format!("{}{suffix}", path.display());

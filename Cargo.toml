@@ -44,6 +44,9 @@ noctura-torrent = { git = "https://github.com/NocturaApp/noctura" }
 # `fs` și `io-util`: filmele încărcate din pagină se scriu pe disc bucată cu bucată.
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "fs", "io-util"] }
 rusty-s3 = "0.12.0"
+# Miniaturile și variantele mai mici ale pozelor (`photo_sizes.rs`); e deja în
+# Cargo.lock-ul aplicației, prin GPUI, cu aceleași formate.
+image = "0.25"
 toml = "1.2.3"
 tower-http = { version = "0.6", features = ["fs"] }
 tower = { version = "0.5.3", features = ["util"] }

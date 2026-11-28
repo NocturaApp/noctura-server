@@ -167,6 +167,19 @@ Each account also has **Limits**: an age limit (titles with no age are hidden fr
 it, since nobody checked them), whether it may **Share** or **Download** files, and
 a space quota for what it uploads or fetches.
 
+## Photos
+
+Every account, members too, can make photo **albums** under **Photos** and upload
+JPEG, PNG, WebP, GIF, TIFF or BMP files (up to 80 MB each, within the account's
+quota). The server keeps the original and makes a thumbnail and a screen-sized copy
+once, turned the right way up; the date and the camera come from the photo's EXIF,
+and the album is sorted by date. Photos live in `server/photos` in the data folder.
+
+An album is private: only its owner sees it, administrators included, until the
+owner shares it with other accounts or makes a link for people without an account
+(1, 7 or 30 days, with an optional password; it can be withdrawn). Photos stay in
+Noctura's web page: Stremio has no photo gallery.
+
 ## License
 
 [GPL-3.0-or-later](LICENSE)

@@ -21,6 +21,7 @@ pub async fn style(Path(name): Path<String>) -> Response {
         "base.css" => include_str!("../web/css/base.css"),
         "shelf.css" => include_str!("../web/css/shelf.css"),
         "panels.css" => include_str!("../web/css/panels.css"),
+        "photos.css" => include_str!("../web/css/photos.css"),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
     page(CSS, text)
@@ -55,6 +56,11 @@ pub async fn script(Path(name): Path<String>) -> Response {
         "admin_limits_form.js" => include_str!("../web/admin_limits_form.js"),
         "title_rule.js" => include_str!("../web/title_rule.js"),
         "people.js" => include_str!("../web/people.js"),
+        "lightbox.js" => include_str!("../web/lightbox.js"),
+        "albums.js" => include_str!("../web/albums.js"),
+        "album.js" => include_str!("../web/album.js"),
+        "album_owner.js" => include_str!("../web/album_owner.js"),
+        "album_link.js" => include_str!("../web/album_link.js"),
         "app.js" => include_str!("../web/app.js"),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };

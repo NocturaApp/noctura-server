@@ -14,7 +14,9 @@ use crate::account_roles::{add_role_column, role_of};
 use crate::password::{hash, verify};
 use crate::roles::Role;
 use crate::rules::{Refused, check};
-use crate::{addon_tokens, invites, journal, limits, own_progress, sessions, shares};
+use crate::{
+    addon_tokens, albums_schema, invites, journal, limits, own_progress, sessions, shares,
+};
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS accounts (
     id             INTEGER PRIMARY KEY,
@@ -59,6 +61,7 @@ impl Accounts {
         conn.execute_batch(invites::SCHEMA)?;
         conn.execute_batch(shares::SCHEMA)?;
         conn.execute_batch(limits::SCHEMA)?;
+        conn.execute_batch(albums_schema::SCHEMA)?;
         Ok(Accounts { conn })
     }
 
@@ -100,7 +103,7 @@ impl Accounts {
             "DELETE FROM addon_tokens WHERE account_id = ?1",
             params![id],
         )?;
-        for table in ["limits", "library_access", "owned"] {
+        for table in ["limits", "library_access", "owned", "album_people"] {
             let sql = format!("DELETE FROM {table} WHERE account_id = ?1");
             self.conn.execute(&sql, params![id])?;
         }

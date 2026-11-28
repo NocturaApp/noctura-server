@@ -38,6 +38,11 @@ impl Config {
         self.data.join("server").join("matches.db")
     }
 
+    /// Pozele albumelor, câte un folder pe album, cu miniaturile lângă (`album_files.rs`).
+    pub fn photos(&self) -> PathBuf {
+        self.data.join("server").join("photos")
+    }
+
     pub fn accounts(&self) -> PathBuf {
         self.data.join("server").join("accounts.db")
     }

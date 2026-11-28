@@ -1,0 +1,24 @@
+/* Albumele de poze: coperte pătrate, miniaturi într-o grilă deasă și poza mare
+   peste pagină (lightbox.js). */
+.albums .card img, .albums .card .blank { aspect-ratio: 1; object-fit: cover; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 18px; }
+.photo { padding: 0; border-radius: 10px; overflow: hidden; background: var(--surface-2); aspect-ratio: 1; }
+.photo:hover { transform: none; box-shadow: 0 0 0 2px var(--accent); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tools { margin: 12px 0; }
+.tools summary { cursor: pointer; font-weight: 700; }
+.tools h3 { font-size: 15px; margin: 18px 0 4px; color: var(--muted); }
+.lightbox {
+  position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 14, 0.94);
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr auto; align-items: center; gap: 10px; padding: 16px;
+}
+.lightbox img { max-width: 100%; max-height: calc(100vh - 110px); margin: auto; border-radius: 8px; }
+.lightbox .row { grid-column: 1 / -1; justify-content: center; }
+.lightbox .caption { color: var(--muted); }
+.lightbox .arrow { font-size: 26px; padding: 6px 16px; }
+@media (max-width: 640px) {
+  .photos { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 4px; }
+  .lightbox { grid-template-columns: 1fr 1fr; }
+  .lightbox img { grid-column: 1 / -1; grid-row: 1; }
+  .lightbox .arrow { grid-row: 2; }
+}
