@@ -4,7 +4,7 @@
 //! și nu-l încurcă atunci când aplicația îl repornește pe alt drum (VPN, proxy).
 
 use futures::channel::{mpsc, oneshot};
-use noctura_torrent::{Opened, Pick};
+use noctura_torrent::{Opened, Pick, Video};
 
 pub enum Ask {
     /// Deschide torrentul de la `source` și pregătește fișierul `pick`.
@@ -15,6 +15,11 @@ pub enum Ask {
     },
     /// Nimeni nu se mai uită la torrentul cu acest infohash (ca `Engine::release`).
     Release(String),
+    /// Filmele din torrent, fără să descarce nimic (`ask_videos.rs`).
+    Videos {
+        source: String,
+        answer: oneshot::Sender<anyhow::Result<Vec<Video>>>,
+    },
 }
 
 pub type Asks = mpsc::UnboundedSender<Ask>;

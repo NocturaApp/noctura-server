@@ -1,7 +1,7 @@
 // Pagina „Conturi”, doar pentru administratori: fiecare cont cu rolul lui, o
 // parolă nouă, ștergerea, un cont nou (admin_forms.js), invitațiile și linkurile
 // pentru invitați (admin_invites.js), bibliotecile și limitele (admin_limits.js)
-// și jurnalul schimbărilor.
+// jurnalul schimbărilor și spațiul folosit (admin_space.js).
 // Serverul verifică rolul la fiecare cerere; butonul din antet e doar o scurtătură.
 
 "use strict";
@@ -17,7 +17,7 @@ async function showAdmin() {
   const links = make("div", { className: "episodes", id: "links" });
   const panel = (title, ...inside) => make("section", { className: "panel" }, [make("h2", { textContent: t(title) }), ...inside]);
   await loadLibraries();
-  show(back, panel("accounts", rows, newAccountForm(note), note), panel("libraries", librariesPanel(note)),
+  show(back, panel("space", spacePanel()), panel("accounts", rows, newAccountForm(note), note), panel("libraries", librariesPanel(note)),
     panel("links", inviteForm(made, note), made, links), panel("journal", lines));
   await drawAccounts(rows, note);
   await drawLinks(links, note);

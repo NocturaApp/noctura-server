@@ -26,7 +26,7 @@ function showTitle(title) {
     const search = make("div");
     const other = make("button", { className: "quiet", textContent: t("other") });
     other.onclick = () => searchOther(search, { kind: title.kind, title: title.name }, (meta) => rematch(title, meta, note), false);
-    about.append(make("div", { className: "row" }, [other]), search);
+    about.append(make("div", { className: "row" }, [other]), search, renameForm(title, note));
     loadLibraries().then(() => about.insertBefore(ruleForm(title, note), note));
   }
   show(back, withBackdrop(make("div", { className: "upload title" }, [poster, about]), title.poster));

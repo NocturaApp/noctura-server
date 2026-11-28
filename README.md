@@ -118,8 +118,10 @@ before **Publish**, which files it as `Title (Year)/Title (Year).mkv` or
 
 Instead of files, you can paste a magnet, a `.torrent` link or a direct link to a
 video. The server fetches it into the same upload folder (from a torrent it takes the
-largest video), shows the progress, then the same preview and **Publish**. It won't
-fetch links that lead into the home network.
+largest video), shows the progress, then the same preview and **Publish**. A season
+pack (a torrent with several `S01E04`-style episodes) brings every episode, one at a
+time, each with its own row and preview. It won't fetch links that lead into the
+home network.
 
 If `ffprobe` (part of [FFmpeg](https://ffmpeg.org)) is installed, the preview and a
 title's page also show the codecs and warn about what a browser can't play: HEVC
@@ -129,8 +131,17 @@ all. The Docker image includes FFmpeg.
 The server's own movies and series show up for every account under **On this
 server** on the home page, and play in the browser (or in VLC), resuming where each
 account stopped (**Continue watching**). On a title's page,
-editors can pick another Cinemeta title ("Not this one?") or delete a file, from the
-folder or from the bucket.
+editors can pick another Cinemeta title ("Not this one?"), fix the name and year by
+hand (**Rename**), or delete a file, from the folder or from the bucket.
+
+When an episode ends, the player offers the next one, with a 10-second countdown;
+**Continue watching** also shows the next episode once you finish one. Films split
+into pieces (`CD1`, `CD2`, `disc 2`) play the next piece the same way. Films whose
+names say they are parts (`Kill Bill: Vol. 2`, `Dune: Part Two`) are grouped into one
+row per collection on the home page, in order.
+
+Administrators see on the **Accounts** page how much space the films take on disk and
+in the bucket, the photos, and what is still free on the disk.
 
 A server with a bucket and no `folder` publishes into the bucket: the upload waits
 in `server/uploads` in the data folder, then goes up in 64 MB parts (multipart), so
@@ -202,8 +213,11 @@ trackers = []                     # optional; the DHT is always on
 - With `[addon] public_url = "https://…"`, torrents and magnets also carry a web
   seed (BEP 19): `https://…/addon/seed/{id}/{name}`, so a client can download from
   the server over HTTPS even with no peers. The Noctura app uses it as well.
-- Films in S3 aren't seeded: the server would have to read each one whole from the
-  bucket to make its torrent.
+- Films in S3 are seeded only with `s3_cache_gb = 50` (or any size) under `[seed]`.
+  A torrent needs the whole file, so the server brings films from the bucket into
+  `server/s3-cache/`, one at a time, as long as they fit, then seeds them and plays
+  them from there. Films that leave the catalog leave the cache too. To make room
+  after lowering the limit, delete the folder; the server fills it again.
 - The setting is read at startup, so restart the server after you change it.
 
 ## License

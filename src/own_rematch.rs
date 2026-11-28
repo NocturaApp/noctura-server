@@ -57,7 +57,7 @@ pub async fn rematch(
 }
 
 /// Titlul și anul ghicite din primul fișier al fiecărui titlu cu id-ul ăsta.
-fn keys_of(state: &State, kind: &str, id: &str) -> Vec<(String, Option<u16>)> {
+pub fn keys_of(state: &State, kind: &str, id: &str) -> Vec<(String, Option<u16>)> {
     let catalog = state.media.shelf.get();
     let mut keys = Vec::new();
     for shown in &catalog.titles {

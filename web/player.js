@@ -2,7 +2,7 @@
 // Range). Pornește de unde ai rămas și salvează poziția la 10 secunde, la pauză
 // și la închiderea paginii, în istoricul contului tău. Filmele serverului (own.js)
 // au un `id` în loc de torrent, deci poziția lor merge la `/api/shelf/progress`,
-// iar subtitrările lor vin din subtitles.js.
+// iar subtitrările lor vin din subtitles.js. La final, next.js propune ce urmează.
 
 "use strict";
 
@@ -15,6 +15,7 @@ function play(film, file) {
   const error = make("p", { className: "error" });
   const back = make("button", { className: "quiet", textContent: t("back"), onclick: () => leave(video) });
   const vlc = make("div", { className: "row" }, [vlcButton(address)]);
+  const next = make("div");
   if (!file.hash) {
     addTracks(video, file);
   }
@@ -26,10 +27,11 @@ function play(film, file) {
   });
   video.addEventListener("error", () => (error.textContent = t("cannot")));
   video.addEventListener("pause", () => save(file, video));
+  video.addEventListener("ended", () => offerNext(film, file, next));
   window.onpagehide = () => save(file, video);
   clearInterval(saving);
   saving = setInterval(() => save(file, video), SAVE_EVERY_MS);
-  show(back, make("h2", { textContent: title }), video, error, vlc);
+  show(back, make("h2", { textContent: title }), video, error, next, vlc);
 }
 
 // Ține minte poziția și în lista din pagină, ca „Continuă” să fie la zi fără reîncărcare.
@@ -49,6 +51,7 @@ function save(file, video) {
 }
 
 function leave(video) {
+  stopNext();
   video.pause();
   clearInterval(saving);
   window.onpagehide = null;

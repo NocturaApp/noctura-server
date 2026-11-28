@@ -32,9 +32,30 @@ async function fetchOne(row, source) {
     if (!answer.ok) {
       throw new Error(await reason(answer));
     }
-    const started = await answer.json();
-    name.textContent = started.path;
-    note.textContent = t("bringing");
+    const { uploads } = await answer.json();
+    // Un pachet de sezon vine ca mai multe încărcări, câte una pe episod (fetch_pack.rs).
+    let last = row;
+    const rest = uploads.slice(1).map((started) => {
+      const other = make("div", { className: "upload" });
+      last.after(other);
+      last = other;
+      return bringOne(other, started);
+    });
+    await Promise.all([bringOne(row, uploads[0]), ...rest]);
+  } catch (error) {
+    bar.remove();
+    note.textContent = t(error.message) || t("fetchFailed");
+    note.className = "error";
+  }
+}
+
+// Un singur film: bara lui, apoi previzualizarea. Erorile rămân pe rândul lui.
+async function bringOne(row, started) {
+  const name = make("div", { className: "name", textContent: started.path });
+  const bar = make("div", { className: "bar" }, [make("span")]);
+  const note = make("div", { className: "note", textContent: t("bringing") });
+  row.replaceChildren(make("div", { className: "about" }, [name, bar, note]));
+  try {
     await waitForFile(started.id, (received, size) => {
       bar.firstChild.style.width = `${(100 * received) / size}%`;
     });

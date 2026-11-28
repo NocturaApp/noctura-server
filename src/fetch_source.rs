@@ -25,20 +25,26 @@ pub struct Fetched {
 pub async fn open_source(state: &State, source: &str) -> Result<Fetched, Refusal> {
     let lower = source.to_lowercase();
     if lower.starts_with("magnet:") {
-        return open_torrent(state, source).await;
+        return open_torrent(state, source, Pick::Largest(None)).await;
     }
     if !lower.starts_with("http://") && !lower.starts_with("https://") {
         return Err((StatusCode::UNPROCESSABLE_ENTITY, "bad-source"));
     }
-    let path = lower.split(['?', '#']).next().unwrap_or("");
-    match path.ends_with(".torrent") {
-        true => open_torrent(state, source).await,
+    match is_torrent(source) {
+        true => open_torrent(state, source, Pick::Largest(None)).await,
         false => open_link(state, source).await,
     }
 }
 
-async fn open_torrent(state: &State, source: &str) -> Result<Fetched, Refusal> {
-    let opened = match ask::open(&state.asks, source, Pick::Largest(None)).await {
+/// Un magnet sau un link spre un fișier `.torrent`.
+pub fn is_torrent(source: &str) -> bool {
+    let lower = source.to_lowercase();
+    let path = lower.split(['?', '#']).next().unwrap_or("");
+    lower.starts_with("magnet:") || path.ends_with(".torrent")
+}
+
+pub async fn open_torrent(state: &State, source: &str, pick: Pick) -> Result<Fetched, Refusal> {
+    let opened = match ask::open(&state.asks, source, pick).await {
         Ok(opened) => opened,
         Err(error) => {
             eprintln!("noctura-server: nu pot deschide torrentul: {error:#}");

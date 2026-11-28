@@ -1,8 +1,8 @@
 //! Bucla seed-ului: la pornire și apoi la fiecare 10 minute, filmele noi din folder
 //! intră în seed, iar cele care nu mai sunt în catalog ies. Doar ce vede add-on-ul
 //! public (titlurile fără bibliotecă): un film dintr-o bibliotecă e doar pentru
-//! anumite conturi, deci nu-l dăm întregii lumi. Filmele din S3 nu se seed-ează:
-//! pentru torrent ar trebui citite întregi din bucket.
+//! anumite conturi, deci nu-l dăm întregii lumi. Filmele din S3 se seed-ează doar
+//! din cache-ul local, după cele de pe disc (`s3_cache_keep.rs`).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -11,6 +11,7 @@ use librqbit::Session;
 
 use crate::catalog::Catalog;
 use crate::media_scan::Place;
+use crate::s3_cache_keep::seed_from_s3;
 use crate::seed_add::remove;
 use crate::seed_one::seed_one;
 use crate::seed_session::open;
@@ -45,6 +46,7 @@ pub async fn keep_seeding(state: State) {
                 seed_one(&state, &session, found, path).await;
             }
         }
+        seed_from_s3(&state, &session, &catalog).await;
         tokio::time::sleep(EVERY).await;
     }
 }

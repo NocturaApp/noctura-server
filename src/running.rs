@@ -16,6 +16,7 @@ use tokio::runtime::Runtime;
 use crate::accounts::Accounts;
 use crate::addon_listen::listen;
 use crate::ask::{self, Ask, Asks};
+use crate::ask_videos::pass_videos;
 use crate::config::Config;
 use crate::live::{IDLE, Live};
 use crate::routes::routes;
@@ -128,6 +129,14 @@ impl Running {
                 let opened = engine.open(&source, pick);
                 self.runtime
                     .spawn(pass_on(opened, answer, self.asks.clone()));
+            }
+            (Ask::Videos { answer, .. }, None) => {
+                let error = anyhow::anyhow!("motorul de torrent nu e pornit acum");
+                let _ = answer.send(Err(error));
+            }
+            (Ask::Videos { source, answer }, Some(engine)) => {
+                let listed = engine.videos(&source);
+                self.runtime.spawn(pass_videos(listed, answer));
             }
         }
     }

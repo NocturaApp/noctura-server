@@ -1942,7 +1942,7 @@ dependencies = [
 [[package]]
 name = "librqbit"
 version = "9.1.0"
-source = "git+https://github.com/NocturaApp/noctura#656ee78bab958579252bdeab76dfc65d88cbb703"
+source = "git+https://github.com/NocturaApp/noctura#cabec7c64a6707b4cf9cd3433d579c09daa29643"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -2483,7 +2483,7 @@ dependencies = [
 [[package]]
 name = "noctura-library"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura#656ee78bab958579252bdeab76dfc65d88cbb703"
+source = "git+https://github.com/NocturaApp/noctura#cabec7c64a6707b4cf9cd3433d579c09daa29643"
 dependencies = [
  "anyhow",
  "dirs",
@@ -2499,6 +2499,7 @@ dependencies = [
  "axum",
  "dirs",
  "encoding_rs",
+ "fs4",
  "futures",
  "image",
  "librqbit",
@@ -2524,7 +2525,7 @@ dependencies = [
 [[package]]
 name = "noctura-torrent"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura#656ee78bab958579252bdeab76dfc65d88cbb703"
+source = "git+https://github.com/NocturaApp/noctura#cabec7c64a6707b4cf9cd3433d579c09daa29643"
 dependencies = [
  "anyhow",
  "axum",

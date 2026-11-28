@@ -20,6 +20,10 @@ pub struct SeedSettings {
     /// Trackere anunțate în torentele făcute de server, pe lângă DHT.
     #[serde(default)]
     pub trackers: Vec<String>,
+    /// Cât loc (GB) au filmele din S3 aduse pe disc ca să fie seed-uite
+    /// (`s3_cache.rs`); 0 înseamnă că din S3 nu se seed-ează nimic.
+    #[serde(default)]
+    pub s3_cache_gb: u64,
 }
 
 impl Default for SeedSettings {
@@ -28,6 +32,7 @@ impl Default for SeedSettings {
             enabled: false,
             port: SEED_PORT,
             trackers: Vec::new(),
+            s3_cache_gb: 0,
         }
     }
 }

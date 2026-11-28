@@ -1,6 +1,6 @@
 // Lista de filme: întâi „Continuă vizionarea” (fișierele începute și nevăzute
 // până la capăt), apoi filmele serverului (own.js), apoi toate titlurile din
-// aplicație. Un serial deschide lista episoadelor.
+// aplicație, apoi colecțiile (next.js). Un serial deschide lista episoadelor.
 
 "use strict";
 
@@ -18,6 +18,10 @@ function showList() {
   if (own.length > 0) {
     parts.push(make("h2", { textContent: t("own") }));
     parts.push(make("div", { className: "grid" }, own.map(ownCard)));
+  }
+  for (const [name, titles] of collections()) {
+    parts.push(make("h2", { textContent: `${t("collection")}: ${name}` }));
+    parts.push(make("div", { className: "grid" }, titles.map(ownCard)));
   }
   // Cu filme pe server, o listă goală din aplicație nu mai e o veste.
   if (films.length > 0 || own.length === 0) {
@@ -40,7 +44,7 @@ function startedFiles() {
       }
     }
   }
-  return found;
+  return [...found, ...nextUp()];
 }
 
 function filmCard(film) {

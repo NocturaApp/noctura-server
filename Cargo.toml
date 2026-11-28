@@ -48,6 +48,9 @@ rusty-s3 = "0.12.0"
 # Cargo.lock-ul aplicației, prin GPUI, cu aceleași formate.
 image = "0.25"
 toml = "1.2.3"
+# Locul liber pe discul filmelor (`admin_space.rs`), fără cod `unsafe`; e deja în
+# Cargo.lock prin `noctura-torrent`.
+fs4 = "1"
 # Sesiunea de seed a serverului (`seed_session.rs`) și torentele făcute din filmele
 # lui; e deja în Cargo.lock prin `noctura-torrent`, cu același patch de mai jos.
 librqbit = "9.1.0"

@@ -9,6 +9,7 @@ use crate::own_delete::delete_file;
 use crate::own_list::shelf;
 use crate::own_play::play_file;
 use crate::own_rematch::rematch;
+use crate::own_rename::rename;
 use crate::own_save::save_progress;
 use crate::own_subtitles::{add_subtitle, list_subtitles, one_subtitle};
 use crate::probe_route::check_file;
@@ -22,6 +23,7 @@ pub fn own_routes() -> Router<State> {
         .route("/api/shelf/progress", post(save_progress))
         .route("/api/media/{id}", get(play_file).delete(delete_file))
         .route("/api/titles/{kind}/{id}/match", post(rematch))
+        .route("/api/titles/{kind}/{id}/name", post(rename))
         .route(
             "/api/media/{id}/subtitles",
             get(list_subtitles).post(add_subtitle),

@@ -13,6 +13,7 @@ use crate::admin_accounts::{add_account, failed, list_accounts};
 use crate::admin_change::{change_account, delete_account};
 use crate::admin_libraries::{add_library, list_libraries, remove_library};
 use crate::admin_limits::{get_limits, set_limits};
+use crate::admin_space::space;
 use crate::state::State;
 
 pub fn admin_routes() -> Router<State> {
@@ -26,6 +27,7 @@ pub fn admin_routes() -> Router<State> {
         .route("/api/libraries", get(list_libraries).post(add_library))
         .route("/api/libraries/{id}", delete(remove_library))
         .route("/api/journal", get(journal))
+        .route("/api/space", get(space))
 }
 
 /// Ultimele 200 de rânduri din jurnal, cel mai nou primul (pagina le arată de sus).

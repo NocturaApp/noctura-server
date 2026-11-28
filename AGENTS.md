@@ -14,7 +14,8 @@ It is a library crate, used by the Noctura app, plus the `noctura-server` binary
   for administrators (`admin_*.rs`, checked with `State::admin`) and the journal of
   changes (`journal.rs`, in `accounts.db`). Seeding (`seed_*.rs`, off by default)
   runs its own librqbit session with an open port and DHT, apart from the app's
-  private torrent engine.
+  private torrent engine; S3 films are seeded from a local whole-file cache
+  (`s3_cache*.rs`).
 - `src/bin/noctura-server/` — the command line: `serve`, `add-user [--role]`,
   `set-role`, `set-password`, `remove-user`, `users`, `journal`, `addon-link`,
   `addon-revoke`.

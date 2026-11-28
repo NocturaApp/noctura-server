@@ -52,3 +52,7 @@
 .setup h2 { margin: 0; justify-content: center; }
 .setup-place, .setup-s3 { display: flex; flex-direction: column; gap: 10px; }
 .setup-place label { font-weight: 700; margin-top: 6px; }
+.space { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.space span { color: var(--muted); }
+.next { margin: 10px 0; gap: 10px; align-items: center; }
+.rename input[type="number"] { width: 100px; }

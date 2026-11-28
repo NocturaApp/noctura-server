@@ -53,6 +53,11 @@ impl Config {
         self.data.join("server").join("seed")
     }
 
+    /// Filmele din S3 aduse întregi pe disc, pentru seed (`s3_cache.rs`).
+    pub fn s3_cache(&self) -> PathBuf {
+        self.data.join("server").join("s3-cache")
+    }
+
     pub fn accounts(&self) -> PathBuf {
         self.data.join("server").join("accounts.db")
     }

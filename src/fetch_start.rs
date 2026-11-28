@@ -1,7 +1,8 @@
 //! `POST /api/uploads/fetch {source}`: un magnet, un link `.torrent` sau un link
 //! direct în loc de fișiere trase în pagină (`fetch_source.rs`). Serverul îl aduce
 //! în fundal într-o încărcare obișnuită și răspunde imediat cu id-ul ei; pagina
-//! întreabă apoi cât a sosit (`fetch_progress.rs`). Doar editorii.
+//! întreabă apoi cât a sosit (`fetch_progress.rs`). Un pachet de sezon devine
+//! câte o încărcare pe episod (`fetch_pack.rs`). Doar editorii.
 
 use axum::Json;
 use axum::extract::State as Shared;
@@ -11,7 +12,8 @@ use serde::Deserialize;
 use serde_json::json;
 
 use crate::fetch_copy::copy;
-use crate::fetch_source::open_source;
+use crate::fetch_pack::{episodes, start_pack};
+use crate::fetch_source::{is_torrent, open_source};
 use crate::state::State;
 use crate::upload_names::clean_path;
 use crate::upload_place::{upload_dir, upload_folder};
@@ -35,7 +37,13 @@ pub async fn start_fetch(
         Ok(folder) => folder,
         Err(refused) => return refused.into_response(),
     };
-    let fetched = match open_source(&state, wanted.source.trim()).await {
+    let source = wanted.source.trim();
+    if is_torrent(source)
+        && let Some(episodes) = episodes(&state, source).await
+    {
+        return start_pack(&state, &account, &folder, source, episodes);
+    }
+    let fetched = match open_source(&state, source).await {
         Ok(fetched) => fetched,
         Err(refused) => return refused.into_response(),
     };
@@ -66,5 +74,6 @@ pub async fn start_fetch(
     };
     let size = fetched.size;
     tokio::spawn(copy(fetched, upload_dir(&folder, &id), state.asks.clone()));
-    Json(json!({ "id": id, "path": path, "size": size })).into_response()
+    let started = json!({ "id": id, "path": path, "size": size });
+    Json(json!({ "uploads": [started] })).into_response()
 }
