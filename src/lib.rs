@@ -163,6 +163,10 @@ mod state;
 mod stream;
 mod subtitles_find;
 mod subtitles_vtt;
+mod sync_routes;
+mod sync_store;
+#[cfg(test)]
+mod sync_tests;
 mod title_rule_route;
 mod title_rules;
 mod upload_move;

@@ -3,7 +3,8 @@
 //! cont stă în biblioteca lui (vezi `user_library.rs`), nu aici. Tot aici stau
 //! și sesiunile de login (vezi `sessions.rs`), rolul contului (`account_roles.rs`)
 //! jurnalul schimbărilor din bibliotecă (`journal.rs`), invitațiile (`invites.rs`)
-//! linkurile pentru invitați (`shares.rs`), bibliotecile și limitele (`limits.rs`).
+//! linkurile pentru invitați (`shares.rs`), bibliotecile și limitele (`limits.rs`)
+//! și ce își sincronizează aplicațiile contului (`sync_store.rs`).
 
 use std::path::Path;
 
@@ -16,6 +17,7 @@ use crate::roles::Role;
 use crate::rules::{Refused, check};
 use crate::{
     addon_tokens, albums_schema, invites, journal, limits, own_progress, sessions, shares,
+    sync_store,
 };
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS accounts (
@@ -62,6 +64,7 @@ impl Accounts {
         conn.execute_batch(shares::SCHEMA)?;
         conn.execute_batch(limits::SCHEMA)?;
         conn.execute_batch(albums_schema::SCHEMA)?;
+        conn.execute_batch(sync_store::SCHEMA)?;
         Ok(Accounts { conn })
     }
 
@@ -91,7 +94,7 @@ impl Accounts {
     }
 
     /// Contul pleacă împreună cu sesiunile și cheia Stremio, ca nimeni să nu mai intre
-    /// cu ele, și cu pozițiile din filmele serverului.
+    /// cu ele, cu pozițiile din filmele serverului și cu ce își sincronizau aplicațiile lui.
     pub fn remove(&self, id: i64) -> anyhow::Result<()> {
         self.conn.execute(
             "DELETE FROM own_progress WHERE account_id = ?1",
@@ -103,7 +106,8 @@ impl Accounts {
             "DELETE FROM addon_tokens WHERE account_id = ?1",
             params![id],
         )?;
-        for table in ["limits", "library_access", "owned", "album_people"] {
+        let tables = ["limits", "library_access", "owned", "album_people", "sync_items"];
+        for table in tables {
             let sql = format!("DELETE FROM {table} WHERE account_id = ?1");
             self.conn.execute(&sql, params![id])?;
         }

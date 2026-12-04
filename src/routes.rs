@@ -3,7 +3,8 @@
 //! aici, pentru Stremio din casă; din afară ajunge doar el, prin `addon_listen.rs`.
 //! Pagina „Adaugă” (`upload_routes.rs`) și filmele proprii ale serverului în pagina
 //! web (`own_routes.rs`), invitațiile și linkurile pentru invitați
-//! (`people_routes.rs`) și albumele de poze (`album_routes.rs`) sunt doar aici, în casă.
+//! (`people_routes.rs`) și albumele de poze (`album_routes.rs`) sunt doar aici, în casă,
+//! la fel ca sincronizarea aplicațiilor (`sync_routes.rs`).
 
 use axum::Router;
 use axum::middleware::from_fn;
@@ -22,6 +23,7 @@ use crate::progress::progress;
 use crate::setup::{setup, setup_needed};
 use crate::state::State;
 use crate::stream::stream;
+use crate::sync_routes::{sync_get, sync_post};
 use crate::upload_routes::upload_routes;
 
 pub fn routes(state: State) -> Router {
@@ -35,6 +37,7 @@ pub fn routes(state: State) -> Router {
         .route("/api/play-key", post(play_key))
         .route("/api/films", get(films))
         .route("/api/progress", post(progress))
+        .route("/api/sync", get(sync_get).post(sync_post))
         .route("/stream/{info_hash}/{file_index}", get(stream))
         .merge(addon_routes())
         .merge(upload_routes())
