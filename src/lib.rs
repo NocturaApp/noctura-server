@@ -66,6 +66,10 @@ mod cinemeta_meta;
 mod cinemeta_pick;
 mod config;
 mod cookie;
+mod device_routes;
+mod devices;
+#[cfg(test)]
+mod devices_tests;
 mod exif;
 mod exif_reader;
 mod fetch_copy;
@@ -188,6 +192,7 @@ pub use accounts::{Account, Accounts};
 pub use addresses::addresses;
 pub use ask::Ask;
 pub use config::{Config, PORT};
+pub use devices::{CODE_LIFE, Device};
 pub use roles::Role;
 pub use rules::Refused;
 pub use running::{Running, start};

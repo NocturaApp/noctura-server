@@ -53,6 +53,7 @@ pub async fn script(Path(name): Path<String>) -> Response {
         "own_rename.js" => include_str!("../web/own_rename.js"),
         "admin.js" => include_str!("../web/admin.js"),
         "admin_space.js" => include_str!("../web/admin_space.js"),
+        "admin_devices.js" => include_str!("../web/admin_devices.js"),
         "admin_forms.js" => include_str!("../web/admin_forms.js"),
         "admin_invites.js" => include_str!("../web/admin_invites.js"),
         "admin_limits.js" => include_str!("../web/admin_limits.js"),

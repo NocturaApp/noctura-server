@@ -4,7 +4,8 @@
 //! și sesiunile de login (vezi `sessions.rs`), rolul contului (`account_roles.rs`)
 //! jurnalul schimbărilor din bibliotecă (`journal.rs`), invitațiile (`invites.rs`)
 //! linkurile pentru invitați (`shares.rs`), bibliotecile și limitele (`limits.rs`)
-//! și ce își sincronizează aplicațiile contului (`sync_store.rs`).
+//! dispozitivele Noctura legate cu un cod (`devices.rs`) și ce își sincronizează
+//! ele (`sync_store.rs`).
 
 use std::path::Path;
 
@@ -16,7 +17,7 @@ use crate::password::{hash, verify};
 use crate::roles::Role;
 use crate::rules::{Refused, check};
 use crate::{
-    addon_tokens, albums_schema, invites, journal, limits, own_progress, sessions, shares,
+    addon_tokens, albums_schema, devices, invites, journal, limits, own_progress, sessions, shares,
     sync_store,
 };
 
@@ -64,6 +65,7 @@ impl Accounts {
         conn.execute_batch(shares::SCHEMA)?;
         conn.execute_batch(limits::SCHEMA)?;
         conn.execute_batch(albums_schema::SCHEMA)?;
+        conn.execute_batch(devices::SCHEMA)?;
         conn.execute_batch(sync_store::SCHEMA)?;
         Ok(Accounts { conn })
     }
@@ -106,7 +108,7 @@ impl Accounts {
             "DELETE FROM addon_tokens WHERE account_id = ?1",
             params![id],
         )?;
-        let tables = ["limits", "library_access", "owned", "album_people", "sync_items"];
+        let tables = ["limits", "library_access", "owned", "album_people"];
         for table in tables {
             let sql = format!("DELETE FROM {table} WHERE account_id = ?1");
             self.conn.execute(&sql, params![id])?;

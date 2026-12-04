@@ -4,7 +4,8 @@
 //! Pagina „Adaugă” (`upload_routes.rs`) și filmele proprii ale serverului în pagina
 //! web (`own_routes.rs`), invitațiile și linkurile pentru invitați
 //! (`people_routes.rs`) și albumele de poze (`album_routes.rs`) sunt doar aici, în casă,
-//! la fel ca sincronizarea aplicațiilor (`sync_routes.rs`).
+//! la fel ca legarea dispozitivelor cu cod (`device_routes.rs`) și sincronizarea
+//! lor (`sync_routes.rs`).
 
 use axum::Router;
 use axum::middleware::from_fn;
@@ -13,6 +14,7 @@ use axum::routing::{get, post};
 use crate::addon_routes::addon_routes;
 use crate::admin_routes::admin_routes;
 use crate::album_routes::album_routes;
+use crate::device_routes::device_routes;
 use crate::films::films;
 use crate::lan::only_lan;
 use crate::login::{login, logout, play_key};
@@ -43,6 +45,7 @@ pub fn routes(state: State) -> Router {
         .merge(upload_routes())
         .merge(own_routes())
         .merge(admin_routes())
+        .merge(device_routes())
         .merge(people_routes())
         .merge(album_routes())
         .layer(from_fn(only_lan))
